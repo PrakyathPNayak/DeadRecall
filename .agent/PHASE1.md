@@ -60,13 +60,17 @@ on record. One change: F1 leaves the pose alone when null has more than half of 
 (`max_null: 0.5`). Configs `phase1b_*.yaml`, seeds `gate2` (1100-1119), run once. Judged on the main
 rows of the online half, with differences from dead reckoning paired by seed:
 1. x1, x4 and x10: the mixture's 95% interval is entirely below zero.
-2. x40: the mixture's interval is not entirely above zero, so memory does no harm on a typical seed.
+2. x40: the median paired difference is below zero and its interval is not entirely above zero.
+   The share of updates accepted is reported beside it, since a filter that never acts does no harm.
 3. Every condition: the mixture fails on no more seeds than gated top-1.
 4. Every condition: the mixture's mean pose coverage is at least 85%.
 5. Ungated mean and top-1 are worse than dead reckoning at x4, x10 and x40, as in Pilot A.
 6. Gated top-1 losing its advantage at x10 and x40 has a tested cause.
-All six hold: pass. Otherwise the gate fails, and the next step is a filter that holds several
+7. Surveyed map: the mixture's 95% interval is entirely below zero in all four conditions.
+All seven hold: pass. Otherwise the gate fails, and the next step is a filter that holds several
 hypotheses (F2) before any other Phase 2 idea.
+Rules 2 (median below zero) and 7 were added after review, before any `gate2` seed was used.
+Rule 6 is settled on the tuning seeds: `reports/GATE1_DIAGNOSIS.md`, "Gated top-1".
 **Known risk, seen beforehand:** on the estimator's toy loop the rule is safe but timid. Lap-2 median
 over 40 seeds is 14.5 m, against 8.8 m for the plain rule and 15.1 m for dead reckoning.
 

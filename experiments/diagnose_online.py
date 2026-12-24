@@ -72,6 +72,8 @@ def one(job):
     true = truth.poses[log.obs_index]
     model = calibration.fit(config["appearance"], Path(root) / "calibration" / f"{condition}.npz")
     fusion = dict(config["fusion"])
+    if fusion["name"] == "F1":
+        fusion.setdefault("max_null", 1.0)  # what the first gate ran, before the option existed
     if variant.endswith("none"):
         fusion["correlation"] = "none"
     memory = Altered(build("memory", config["memory"]),

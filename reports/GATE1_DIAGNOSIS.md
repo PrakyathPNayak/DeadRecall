@@ -34,3 +34,16 @@ The lead's first explanation, cause 1 alone, was refuted by round 1.
 **"none" is not the fix.** It counts the filter's own evidence twice: in the gate its NEES at x10 was
 162 where 1 is honest. The calibration of "quiet, none" was not measured. The quiet lap is not
 available to a real robot either.
+
+## Gated top-1: why it loses its advantage at x10 and x40
+
+Round 3, run at `e027756`. "Right matches only" drops a query's result when its best match is more than
+3 m from the truth. That uses ground truth, so it is a test of the cause and not a method.
+
+| Gated top-1 | x10 | x40 |
+|---|---|---|
+| as run (the gate row, reproduced) | 14.6 (31.9) | 13.1 (36.4) |
+| right matches only | 5.3 (18.7) | 5.4 (16.8) |
+
+**Wrong best matches that pass the gate are the cause.** Without them it beats dead reckoning's median
+of 10.4 m in both conditions.
