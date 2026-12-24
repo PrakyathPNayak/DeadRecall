@@ -3,6 +3,7 @@ r"""Development runs of fusion F2 on stored gate worlds. Exploratory: not a gate
     uv run python experiments/develop_f2.py run <gate run dir> <out.jsonl> <variant> \
         <first seed> <last seed> [conditions]
     uv run python experiments/develop_f2.py report <out.jsonl> [<out.jsonl> ...]
+    uv run python experiments/develop_f2.py compare <out.jsonl> <other.jsonl>
 
 ``run`` replays the online mixture of a finished gate run with another fusion rule: same worlds,
 calibration, memory and decoder. Seeds may only come from ``tuning`` (1000-1019) and ``gate2``
@@ -27,7 +28,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 from scipy.stats import chi2  # noqa: E402
 
-from deadrecall.arena import adapters, calibration, metrics  # noqa: E402
+from deadrecall.arena import adapters, calibration, metrics, stats  # noqa: E402
 from deadrecall.arena.loop import LoopSettings, Plugins, estimate  # noqa: E402
 from deadrecall.arena.scoring import SKIP_STEPS  # noqa: E402
 from deadrecall.contracts import FusionResult  # noqa: E402
@@ -167,9 +168,27 @@ def report(*files):
                   f"{extra}")
 
 
+def compare(file, other):
+    """Paired differences by seed block, with the statistic the gates use."""
+    a, b = ({(r["condition"], r["seed"]): r for r in map(json.loads, open(f))}
+            for f in (file, other))
+    for c in CONDITIONS:
+        for block in ((10,), (11,), (10, 11)):
+            keys = sorted(k for k in a.keys() & b.keys() if k[0] == c and k[1] // 100 in block)
+            if not keys:
+                continue
+            x, y, dr = (np.array([r[k][n] for k in keys]) for r, n in
+                        ((a, "rmse"), (b, "rmse"), (a, "dead_reckoning")))
+            print(f"{c[:7]} {'+'.join(f'{i}00s' for i in block):11} n {len(keys)}  "
+                  "minus dead reckoning {:5.2f} [{:.2f}, {:.2f}]  "
+                  "minus other {:5.2f} [{:.2f}, {:.2f}]  ".format(
+                      *stats.paired_difference(x, dr), *stats.paired_difference(x, y))
+                  + f"failures {(x > dr).sum()} against {(y > dr).sum()}")
+
+
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
     if command == "run":
         run(*(args if len(args) in (5, 6) else sys.exit(__doc__)))
     else:
-        report(*args)
+        {"report": report, "compare": compare}[command](*args)
