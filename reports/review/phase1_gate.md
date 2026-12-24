@@ -10,14 +10,19 @@ Below, "script `x.py`" means `uv run python reports/review/scripts/x.py`.
 
 ## Verdict
 
-1. **The published tables are correct.** Every cell I checked agrees with mine after rounding.
+1. **The published tables are correct wherever I checked them.** Section 2 lists the columns.
 2. **Pilot A's ordering is not reproduced online as a whole.** It holds at x4, is only partly shown at
    x10, and is reversed at x40. At x1 the ungated methods change places.
-3. **The x40 collapse is not a coding slip. It is a defect of F1 as designed, and not a limit of
-   retrieval.** Wrong matches cause it. Ignoring updates where null holds the majority removes most of
-   it, without using truth.
-4. **The gate can pass only on its second clause, "or the difference explained".** The explanation is good
-   for x1 and x40, and fair for x10. The first clause fails, and any summary should say so.
+3. **The x40 collapse is not a coding slip. It is a defect in how F1 is designed.** Wrong matches cause it, and F1
+   lets them in by moving the state even when null holds the majority. Skipping those updates removes most of the
+   collapse without using truth. Some of the association problem remains: 20 to 25% of seeds still fail at x40.
+4. **I would not pass the gate yet.** "Ordering reproduced" is false, and "the difference explained" is only partly met:
+   - x4: reproduced.
+   - x1, ungated methods: explained.
+   - x10 and x40, mixture: explained, as far as the ablations in section 4 go.
+   - x10 and x40, gated top-1 losing its advantage over dead reckoning: **not explained**.
+
+   To pass, I would ask for a corrected F1 in `src/`, a rerun of the online half, and a cause for the gated result.
 
 | Id | Severity | Problem |
 |---|---|---|
@@ -89,9 +94,9 @@ methods tie at about 0.2 m. The exception is mean against top-1: Pilot A had top
 
 | Condition | Verdict | Why |
 |---|---|---|
-| x1 | Differs, explained | Mixture and gated beat dead reckoning. Ungated mean and top-1 are 56 to 62 m worse, where the pilot had them tied for best. They must accept a match on lap 1, when nothing in memory can be right: they are already 78 and 67 m off on lap 1. Mixture against gated is unclear (-0.4 [-3.2, +0.0]) |
+| x1 | Differs, explained | Mixture and gated beat dead reckoning. Ungated mean and top-1 are 56 to 62 m worse, where the pilot had them tied for best. They must accept a match on lap 1, when almost nothing in memory can be right: they are already 78 and 67 m off on lap 1. Mixture against gated is unclear (-0.4 [-3.2, +0.0]) |
 | x4 | **Reproduced** | Every step holds. The tail is long: 15% failures, worst 64 m |
-| x10 | **Partly shown** | Both beat the ungated methods. Mixture against dead reckoning, mixture against gated, and gated against dead reckoning are all unclear. The mixture has the best median (6.5 m) and fails on 45% of seeds |
+| x10 | **Partly shown** | Both beat the ungated methods. Mixture against dead reckoning, mixture against gated, and gated against dead reckoning are all unclear (the last held in Pilot A). The mixture has the best median (6.5 m) and fails on 45% of seeds |
 | x40 | **Reversed** | The mixture is 84 m worse than dead reckoning and 78 m worse than gated, on 19 of 20 seeds each. Gated against dead reckoning is unclear |
 
 No memory method is shown to help online beyond x4.
@@ -106,26 +111,28 @@ intersection, moment matching and writing (script `gate_replay.py`).
   differs by at most 5e-7 m, 1e-8 rad and 2e-8 of the covariance (`logs/gate_steps.txt`).
 - **Run freely it matches too, except where rounding grows.** At x40 the largest gap is 0.26 m (seed 1008). At x10
   three seeds that were already lost (1003, 1006, 1008) separate by 28 to 130 m. Adding 1e-9 m to the first pose
-  separates the same three, so their exact errors are not repeatable across machines.
+  separates the same three, so their exact errors may not repeat on another machine. That includes
+  the published x10 worst seed: 1008 gives 87.2 m in the run, 93.3 in the replay and 88.9 with the nudge. The failure rate is 45% in all three.
 
 **Limits.** The replay shares the fitted appearance ratio with `src/`. I took one detail from `src/`, wrapping
 component headings; without it, all six seeds I tried were lost as well. A replay cannot find a
 mistake in the specification itself.
 
 ### What causes it
-Each variant changes one thing. Median error in m / share of seeds worse than dead reckoning / mean pose coverage:
+Each variant changes one thing. Median error in m / worst seed / share of seeds worse than dead reckoning / mean pose coverage:
 
 | Variant | x10 | x40 |
 |---|---|---|
-| as run | 6.5 / 45% / 88% | 93.2 / 95% / 81% |
-| `oracle`: wrong candidates removed using truth | 4.2 / 5% / 97% | **4.4 / 5% / 97%** |
-| `sure`: skip the update if null has the majority | 4.2 / 15% / 94% | **6.4 / 20% / 89%** |
-| `no_pump`: updates may not raise heading variance | 12.7 / 50% / 80% | 10.8 / 55% / 66% |
-| `no_heading`: updates move position only | 12.4 / 75% / 55% | 10.5 / 80% / 52% |
-| `only_ci`: no spread of means in heading | 6.3 / 35% / 88% | 89.5 / 100% / 86% |
-| `thin`: every 4th observation may correct | 4.6 / 10% / 97% | 12.6 / 60% / 98% |
-| `none`: no covariance intersection | 17.8 / 85% / 28% | 54.4 / 80% / 23% |
-| `none_sure`: both | 4.6 / 5% / 41% | 5.6 / 5% / 47% |
+| as run | 6.5 / 87.2 / 45% / 88% | 93.2 / 129.8 / 95% / 81% |
+| `oracle`: wrong candidates removed using truth | 4.2 / 22.2 / 5% / 97% | **4.4 / 21.4 / 5% / 97%** |
+| `sure`: skip the update if null has the majority | 4.2 / 37.3 / 15% / 94% | **6.4 / 24.4 / 20% / 89%** |
+| `no_pump`: updates may not raise heading variance | 12.7 / 30.9 / 50% / 80% | 10.8 / 59.5 / 55% / 66% |
+| `no_heading`: updates move position only | 12.4 / 46.6 / 75% / 55% | 10.5 / 86.1 / 80% / 52% |
+| `only_ci`: no spread of means in heading | 6.3 / 92.6 / 35% / 88% | 89.5 / 118.0 / 100% / 86% |
+| `thin`: every 4th observation may correct | 4.6 / 21.9 / 10% / 97% | 12.6 / 23.5 / 60% / 98% |
+| `none`: no covariance intersection | 17.8 / 59.7 / 85% / 28% | 54.4 / 157.5 / 80% / 23% |
+| `sure_pump`: `sure` and `no_pump` | 5.2 / 21.0 / 25% / 93% | 6.0 / 25.3 / 15% / 91% |
+| `none_sure`: `none` and `sure` | 4.6 / 25.0 / 5% / 41% | 5.6 / 28.9 / 5% / 47% |
 
 - **Wrong matches are the root cause.** Without them, x40 is as good as x1 (4.4 against 4.1 m).
 - **They enter through doubtful updates.** F1 moves the state by the weighted mean even when null has the majority,
@@ -138,29 +145,34 @@ Each variant changes one thing. Median error in m / share of seeds worse than de
   overclaim:** 141 matches claimed, 4 real. That fits the occupancy prior's assumption that the map is already
   built, and 6 of 20 runs pass 30 m on lap 1.
 
-My reading, consistent with this but not proven: each doubtful update is reasonable alone, but one Gaussian cannot
-hold "probably nothing, perhaps there" over many correlated steps. `thin` points the same way, but it also makes
-four times fewer updates.
+**So the evidence points at one step of F1 (G3): the soft update when null has the majority.** It does not condemn single-Gaussian
+filters in general, since `sure` and `oracle` are single-Gaussian too. The surveyed map does not show the
+collapse (0.59 m at x40), probably because the prior there stays tight enough for the gate to reject look-alikes. I did
+not test that reason.
 
-**So this is a property of F1 with a single Gaussian, not of retrieval memory (G3).** The surveyed map does
-not show it (0.59 m at x40), probably because the prior there stays tight enough for the gate to reject
-look-alikes. I did not test that reason.
+**Untested hypothesis:** each doubtful update is reasonable alone, but one Gaussian cannot hold "probably nothing, perhaps
+there" over many correlated steps. `thin` fits this, but it also makes four times fewer updates. F2 to F4 would test it.
 
 ### The candidate fix, tested on fresh worlds
-I chose the majority threshold before running it and tried no other. Seeds 4100-4119:
+`sure` was one of the variants tried on the gate seeds. I fixed its majority threshold before running it and tried no other.
+Seeds 4100-4119, same four figures:
 
 | Variant | x10 | x40 |
 |---|---|---|
 | dead reckoning, median | 11.2 | 11.2 |
-| as run | 8.1 / 45% / 92% | 82.5 / 100% / 87% |
-| `sure` | 6.0 / 15% / 95% | 7.8 / 25% / 93% |
-| `oracle` | 5.7 / 10% / 98% | 5.7 / 0% / 98% |
+| as run | 8.1 / 77.4 / 45% / 92% | 82.5 / 126.6 / 100% / 87% |
+| `sure` | 6.0 / 24.8 / 15% / 95% | 7.8 / 15.8 / 25% / 93% |
+| `thin` | 5.6 / 11.0 / 0% / 98% | 11.8 / 25.3 / 65% / 98% |
+| `oracle` | 5.7 / 11.6 / 10% / 98% | 5.7 / 11.5 / 0% / 98% |
 
-On the gate seeds `sure` changes nothing at x1 (4.1 m, 5%), and at x4 cuts the worst seed from 64.4 to 22.5 m.
+`thin` beats `sure` at x10 and loses to it at x40, where it is no better than dead reckoning. On the gate seeds `sure` changes nothing at x1 (4.1 m, 5%), and at x4 cuts the worst seed from 64.4 to 22.5 m.
 It is a **candidate, not a validated fix**: one threshold, one path shape, simulated descriptors, my code rather than
 `src/`, and still a 15 to 25% failure rate. If F1 changes, rerun the gate and keep these runs on record as the first result.
 
 ## 5. Not checked
+- Why gated top-1 loses to dead reckoning on more than half the seeds at x10 and x40. Its false associations (16.6% and 70.8%) are
+  suggestive, not a tested cause.
+- The published confidence intervals and report columns not listed in section 2.
 - Real data, other path shapes, or a different descriptor model.
 - Whether F2 to F4, which can hold several hypotheses, avoid the collapse. This result is a reason to test them early.
 - The `entry`, k = 50 and gated chains were re-scored but not replayed.
