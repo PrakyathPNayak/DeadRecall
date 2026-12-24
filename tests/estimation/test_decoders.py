@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from estimation_toys import LogLinear, make_candidates
+from estimation_toys import LogLinear, make_candidates, make_context
 
 from deadrecall.contracts import Belief, Decoder
 from deadrecall.registry import build
@@ -38,8 +38,11 @@ def test_one_candidate_by_hand(name):
     np.testing.assert_allclose(m.means, [[3, 4]])
     np.testing.assert_allclose(m.covs[0], np.eye(2) * 4.5)
     if name == "D3":
-        place = 0.9 * np.exp(10 * 0.4)  # (1 - null_prior) / 1 * ratio(0.9)
-        assert m.null_weight == pytest.approx(0.1 / (0.1 + place))
+        ratio, share = np.exp(10 * 0.4), 0.9 * 2 * np.pi * 2.0**2 / 10_000
+        assert m.null_weight == pytest.approx((1 - share) / (1 - share + share * ratio))
+        entry = decoder(name, sigma_place=2.0, place_prior="entry")
+        m = entry.decode(make_candidates([[3, 4]], cov=0.5), PRIOR)
+        assert m.null_weight == pytest.approx(0.1 / (0.1 + 0.9 * ratio))
     else:
         assert m.null_weight == 0
 
@@ -58,16 +61,18 @@ def test_two_look_alikes_d1_invents_a_place_and_d3_does_not():
     assert d3.weights[0] == pytest.approx(d3.weights[1])
 
 
-def test_ten_neighbours_of_one_place_count_once():
+@pytest.mark.parametrize("place_prior", ["occupancy", "entry"])
+def test_ten_neighbours_of_one_place_count_once(place_prior):
     one = make_candidates([[5, 5], [60, 0]], n_searched=100)
     ten = make_candidates([[5, 5]] * 10 + [[60, 0]], n_searched=100)
-    a, b = decoder("D3").decode(one, PRIOR), decoder("D3").decode(ten, PRIOR)
-    # Only the bookkeeping for unretrieved entries may differ: 98 of them against 89.
+    d = decoder("D3", place_prior=place_prior)
+    a, b = d.decode(one, PRIOR), d.decode(ten, PRIOR)
     assert b.weights[0] / b.weights[10] == pytest.approx(1.0)
     assert b.weights[1:10].sum() == 0
     np.testing.assert_allclose(b.means[0], a.means[0])
     np.testing.assert_allclose(b.covs[0], a.covs[0])  # not divided by ten
-    assert b.weights[0] == pytest.approx(a.weights[0], rel=0.05)
+    # "entry" also books unretrieved entries, 98 of them against 89.
+    assert b.weights[0] == pytest.approx(a.weights[0], rel=0.1 if place_prior == "entry" else 1e-9)
 
 
 def test_merging_does_not_chain_along_a_path():
@@ -87,7 +92,8 @@ def test_missing_look_alikes_feed_the_null():
         def log_ratio(self, similarity):
             return np.full(len(similarity), np.log(400 / 120))
 
-    b = decoder("D3", model=Flat()).decode(make_candidates(grid, n_searched=400), PRIOR)
+    d3 = decoder("D3", model=Flat(), place_prior="entry")
+    b = d3.decode(make_candidates(grid, n_searched=400), PRIOR)
     # Exact: 0.9 * 10/120 for the retrieved against 0.1 + 0.9 * 110/120 for the rest.
     retrieved = 0.9 * 10 / 120
     assert b.weights.sum() == pytest.approx(retrieved / (0.1 + 0.9), rel=0.1)
@@ -98,6 +104,21 @@ def test_weights_follow_the_ratio_and_weak_looks_are_null():
     assert m.weights[0] / m.weights[1] == pytest.approx(np.exp(2.0))
     novel = decoder("D3").decode(make_candidates([[0, 0], [50, 0]], [0.1, 0.0]), PRIOR)
     assert novel.null_weight > 0.8
+
+
+def test_occupancy_prior_and_f1_agree_on_the_odds():
+    """The area cancels: odds are ratio * place area * density of the prior at the place."""
+    c = make_candidates([[3.0, 0.0]], cov=0.0)
+    p = np.diag([4.0, 4.0, 0.01])
+    for area in (2_000.0, 200_000.0):
+        z = decoder("D3", area=area, null_prior=1e-9).decode(c, PRIOR)
+        out = build("fusion", {"name": "F1", "area": area}).update(
+            Belief.single(np.zeros(3), p), z, make_context(c)
+        )
+        s = 4.0 + 1.5**2
+        expected = np.exp(4.0) * 1.5**2 / s * np.exp(-0.5 * 9 / s)
+        odds = out.responsibilities[0] / out.null_weight
+        assert odds == pytest.approx(expected, rel=0.01)
 
 
 def test_d3_refuses_to_guess_without_a_model():

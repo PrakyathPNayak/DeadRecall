@@ -169,7 +169,12 @@ def test_two_look_alikes_end_to_end():
     prior = prior_at(var=(9, 9, 0.01))
     d3 = build("decoder", "D3", appearance_model=LogLinear())
     out = fusion("F1").update(prior, d3.decode(c, prior), make_context(c))
-    assert out.responsibilities[1] > 0.95 and out.responsibilities[0] == 0
+    # Odds against null: ratio e^4 * place area * density of the prior at the place (S = 11.35).
+    s = 9 + 0.1 + 1.5**2
+    odds = np.exp(4) * 1.5**2 / s * np.exp(-0.5 / s)
+    assert out.responsibilities[0] == 0
+    assert out.responsibilities[1] / out.null_weight == pytest.approx(odds * 0.9, rel=0.02)
+    assert out.responsibilities[1] > 0.85
     assert 0 < out.posterior.means[0, 0] < 1
     d0 = build("decoder", "D0")
     out = fusion("F0", gate=1.0).update(prior, d0.decode(c, prior), make_context(c))

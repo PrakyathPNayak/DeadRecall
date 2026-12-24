@@ -86,34 +86,59 @@ class WeightedMean(_Decoder):
 class MixtureNull(_Decoder):
     """A Gaussian per distinct place, plus "none of these".
 
-    **Weights.** Before looking, the match is one of the ``N = n_searched`` eligible entries with
-    probability ``(1 - null_prior) / N`` each, or nothing with probability ``null_prior``. Each
-    place is then multiplied by its appearance ratio, and null by 1. Dividing by N, not by K,
-    matters: being in the top K of many look-alikes is not evidence.
+    **Weights.** A place gets (prior mass that the robot is there) * (its appearance ratio), and
+    null gets the remaining prior mass. ``place_prior`` sets the prior mass of one place:
 
-    **The match may exist but not be retrieved.** That probability also goes to null:
-    ``(1 - null_prior) * (N - K) / N * min(1, lowest retrieved ratio)``. For an appearance-ranked
-    search this is an upper bound, close to exact when K cuts through a group of look-alikes. For
-    keys that also rank by position it is only a guide.
+    * ``"occupancy"`` (default): ``(1 - null_prior) * 2 pi sigma_place^2 / area``, its share of a
+      world of ``area`` square metres. The rest of the world, visited or not, stays with null at
+      its average ratio of 1. With the same ``area`` in F1 the area cancels, and a place competes
+      with null as ``ratio * (chance that the prior puts the robot there)``. **Keep the two equal.**
+    * ``"entry"``: ``(1 - null_prior) / N`` with ``N = n_searched``. This assumes the robot stands
+      in mapped territory with probability ``1 - null_prior``. That is right for a complete map and
+      badly wrong on the first lap of an online one, where look-alikes then win. Null also gets the
+      chance that the match exists but was not retrieved,
+      ``(1 - null_prior) * (N - K) / N * min(1, lowest retrieved ratio)``.
+
+    Neither divides by K: being in the top K of many look-alikes is not evidence.
 
     **Near-duplicates.** Candidates are visited by falling ratio. Each joins the first leader within
     ``merge_radius`` metres, or leads a new place. The place gets its leader's ratio once: not the
     sum or product over members, because they are repeated looks from one drifting trajectory. Its
     mean and covariance are the ratio-weighted average with spread. Distances are to leaders only,
-    so entries strung along a path cannot chain into one blob. The cost is that null is somewhat
-    favoured (by up to the number of stored visits per place); ``null_prior`` sets that balance.
+    so entries strung along a path cannot chain into one blob.
     """
 
-    def __init__(self, null_prior: float = 0.1, merge_radius: float = 3.0, **kwargs) -> None:
+    def __init__(
+        self,
+        null_prior: float = 0.1,
+        merge_radius: float = 3.0,
+        place_prior: str = "occupancy",
+        area: float = 10_000.0,
+        **kwargs,
+    ) -> None:
         super().__init__(**kwargs)
         if self.appearance_model is None:
             raise ValueError("D3 needs a fitted appearance_model: raw cosine is not a probability")
         if not 0 < null_prior < 1:
             raise ValueError("null_prior must be between 0 and 1")
-        if merge_radius < 0:
-            raise ValueError("merge_radius must not be negative")
+        if merge_radius < 0 or not area > 0:
+            raise ValueError("merge_radius must not be negative and area must be positive")
+        if place_prior not in ("occupancy", "entry"):
+            raise ValueError("place_prior must be 'occupancy' or 'entry'")
         self.null_prior = float(null_prior)
         self.merge_radius = float(merge_radius)
+        self.place_prior = place_prior
+        self.area = float(area)
+
+    def _prior_mass(self, candidates: Candidates, places: int, lowest: float) -> tuple:
+        """Prior mass of one place, and of null."""
+        known = 1 - self.null_prior
+        if self.place_prior == "occupancy":
+            total = max(self.area / (2 * np.pi * self.sigma_place**2), places)
+            return known / total, 1 - known * places / total
+        k = len(candidates)
+        n = max(int(candidates.n_searched), k)
+        return known / n, self.null_prior + known * (n - k) / n * np.exp(min(0.0, lowest))
 
     def _merge(self, means: np.ndarray, log_ratio: np.ndarray) -> dict[int, list[int]]:
         places: dict[int, list[int]] = {}
@@ -130,20 +155,20 @@ class MixtureNull(_Decoder):
         k = len(candidates)
         if k == 0:
             return Belief.nothing(2)
-        n = max(int(candidates.n_searched), k)
         lr = np.asarray(self.appearance_model.log_ratio(candidates.similarity), float)
         means, covs = self._positions(candidates)
         new_means, new_covs = means.copy(), covs.copy()
+        places = self._merge(means, lr)
+        place_mass, null_mass = self._prior_mass(candidates, len(places), float(lr.min()))
         log_w = np.full(k, -np.inf)
-        for leader, m in self._merge(means, lr).items():
-            log_w[leader] = np.log1p(-self.null_prior) - np.log(n) + lr[leader]
+        for leader, m in places.items():
+            log_w[leader] = np.log(place_mass) + lr[leader]
             if len(m) > 1:
                 w = np.exp(lr[m] - logsumexp(lr[m]))
                 new_means[leader], new_covs[leader] = moment_match(
                     means[m], covs[m], w, means[leader]
                 )
-        missed = (1 - self.null_prior) * (n - k) / n * np.exp(min(0.0, float(lr.min())))
-        log_null = np.log(self.null_prior + missed)
+        log_null = np.log(null_mass)
         total = logsumexp(np.append(log_w, log_null))
         weights = np.exp(log_w - total)
         return Belief(new_means, new_covs, weights, float(np.exp(log_null - total)))

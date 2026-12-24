@@ -8,8 +8,9 @@ wrote it, and so does the current pose. ``correlation`` picks the answer:
   log-determinant; the trace would add square metres to square radians. For a position fix on a
   three-state pose the optimum is ``w = 1``, no update at all, until
   ``trace(P_xy R^-1) > 3``: memory is ignored until the robot is less certain than the memory.
-* ``"inflate"`` multiplies R by ``inflation``. A heuristic: repeated fixes from the same entries
-  still shrink the covariance without limit.
+* ``"inflate"`` multiplies R by ``inflation``. A heuristic that delays overconfidence and does not
+  prevent it: repeated fixes from the same entries still shrink the covariance without limit.
+  ``tests/estimation/test_correlation.py`` shows it failing.
 * ``"none"`` treats a fix as independent. Right for a surveyed map, wrong for online memory.
 
 Gates and responsibilities use ``S = H P H' + R`` in all three modes, so the mode changes the
@@ -82,6 +83,7 @@ class _Ekf:
         self.gate = float(gate)
         self.correlation = correlation
         self.inflation = float(inflation)
+        self._limit = {d: float(chi2.ppf(gate, d)) for d in (2, 3)}  # infinite at gate = 1
 
     def reset(self) -> None:
         """Nothing to forget: all state is in the belief."""
@@ -99,9 +101,6 @@ class _Ekf:
         s, e = symmetric(p[:d, :d] + r), residual(z, mean[:d])
         nis = float(e @ np.linalg.solve(s, e))
         return nis, -0.5 * (nis + np.linalg.slogdet(s)[1] + d * np.log(2 * np.pi))
-
-    def _threshold(self, dim: int) -> float:
-        return float(chi2.ppf(self.gate, dim))  # infinite at gate = 1
 
     def _fuse(self, mean, p, z, r) -> tuple[np.ndarray, np.ndarray, float]:
         """Posterior for one component. The last value is CI's weight on the prior."""
@@ -136,7 +135,7 @@ class GatedEkf(_Ekf):
         j = measurement.best
         z, r = measurement.means[j], symmetric(measurement.covs[j])
         nis, _ = self._score(mean, p, z, r)
-        if nis > self._threshold(len(z)):
+        if nis > self._limit[len(z)]:
             return FusionResult(
                 prior, responsibilities=_per_candidate(resp, context), info={"nis": nis}
             )
@@ -177,7 +176,7 @@ class ProbabilisticEkf(_Ekf):
         for j in np.flatnonzero(measurement.weights > 0):
             z, r = measurement.means[j], symmetric(measurement.covs[j])
             nis[j], log_density = self._score(mean, p, z, r)
-            if nis[j] <= self._threshold(d):
+            if nis[j] <= self._limit[d]:
                 log_b[j] = np.log(measurement.weights[j]) + log_density
         inside = np.flatnonzero(np.isfinite(log_b))
         if len(inside) == 0:
