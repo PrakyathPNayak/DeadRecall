@@ -13,6 +13,7 @@ Format: choice, reason, alternatives. Newest last.
 | 7 | 2026-12-24 | NCLT weak setup = raw wheel speeds + MEMS IMU | The NCLT paper (section 4) says supplied odometry is an EKF over wheel encoders and the fibre-optic gyro | Supplied odometry, run as the strong setup |
 | 8 | 2026-12-24 | At most 4 subagents at once, tests run on 4 workers | 12 threads and 17 GB RAM, about 7 GB of it free | 5 at once, as the spec allows |
 | 9 | 2026-12-24 | Makefile uses no variables or `.PHONY` | The user's shell aliases `make` to `just`; the file must work under both | GNU-only Makefile |
+| 10 | 2026-12-24 | Add K5 (uncertainty gate, then appearance) to the key axis | 1912.12367 already does this; without it K3 could win against too weak a field. H2 is unchanged and K3 against K5 is reported beside it | Leave the key axis as specified |
 
 ## Known limits to carry into the report
 
