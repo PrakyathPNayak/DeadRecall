@@ -2,11 +2,11 @@
 
     uv run python reports/review/scripts/pilot_b_check.py table           # the published table
     uv run python reports/review/scripts/pilot_b_check.py regimes         # where does K3 win?
-    uv run python reports/review/scripts/pilot_b_check.py tuned           # equal tuning budgets
+    uv run python reports/review/scripts/pilot_b_check.py tuned0          # equal tuning; 0-4 pick the world
     uv run python reports/review/scripts/pilot_b_check.py road            # the project's own fig8
     uv run python reports/review/scripts/pilot_b_check.py why             # shortlist or Fourier code?
 
-Seeds: 4100-4104 for tables, 4200-4202 to tune, 4300-4304 to report tuned settings.
+Seeds: 4100-4104 for tables, 4200-4202 to tune, 4300-4309 to report tuned settings.
 """
 import os
 import sys
@@ -185,22 +185,42 @@ def main(what):
                 r = table(pool, square, {"written_std": w}, keys, drifts, range(4100, 4105))
                 print(f"stored positions off by {w} m per axis, recall@1, drift {drifts}")
                 show(r, keys, drifts, 0)
-        if what == "tuned":
-            drifts = (5, 10, 20, 40)
-            grids = {
-                "K3": [("K3", {"w": w, "l": l}) for w in (0.2, 0.5, 1, 2) for l in (5, 10, 20)],
-                "K4 expected": [("K4e", {"n": 300, "w": w, "l": l}) for w in (0.2, 0.5, 1, 2) for l in (5, 10, 20)],
-                "K5": [("K5", {"limit": g, "pad": q}) for g in (4.605, 9.21, 13.82) for q in (0.5, 1.5, 3, 5)]}
-            flat = {(k, i): key for k, g in grids.items() for i, key in enumerate(g)}
-            for make, c in ((square, {}), (square, {"noise": 0.1}), (road, {"alias": 10, "novel": 0.1, "laps": 3}),
-                            (road, {"alias": 40, "novel": 0.3, "laps": 3})):
-                r = table(pool, make, c, flat, drifts, range(4200, 4203))
-                for m in (1, 0):
-                    best = {k: max(range(12), key=lambda i, k=k: np.mean([r[(k, i), d][:, m] for d in drifts])) for k in grids}
-                    chosen = {k: grids[k][i] for k, i in best.items()}
-                    print(f"{make.__name__} {c} recall@{[1, 10][m]}, drift {drifts}; 12 settings each:", {k: v[1] for k, v in chosen.items()})
-                    show(table(pool, make, c, chosen, drifts, range(4300, 4305)), chosen, drifts, m)
-                    sys.stdout.flush()
+        if what.startswith("tuned"):
+            tuned(pool, CASES[int(what[5:])])
+
+
+WL = [{"w": w, "l": l} for w in (0.2, 0.5, 1, 2) for l in (5, 10, 20, 40)]
+GRIDS = {  # 16 settings each; K3 and both K4s share one grid of weights and length scales
+    "K3": [("K3", p) for p in WL],
+    "K4 expected, n=50": [("K4e", {"n": 50, **p}) for p in WL],
+    "K4 expected, n=300": [("K4e", {"n": 300, **p}) for p in WL],
+    "K5": [("K5", {"limit": g, "pad": q}) for g in (2.773, 4.605, 9.21, 13.82) for q in (0.5, 1.5, 3, 5)]}
+CASES = [(square, {}), (square, {"noise": 0.1}), (square, {"distinct": 0.0}),
+         (road, {"alias": 10, "novel": 0.1, "laps": 3}), (road, {"alias": 40, "novel": 0.3, "laps": 3})]
+
+
+def tuned(pool, case):
+    """Best setting by mean recall over the four drifts on 4200-4202, scored on 4300-4309."""
+    from scipy.stats import t
+    make, c = case
+    drifts, seeds = (5, 10, 20, 40), range(4300, 4310)
+    flat = {(k, i): key for k, g in GRIDS.items() for i, key in enumerate(g)}
+    r = table(pool, make, c, flat, drifts, range(4200, 4203))
+    for m, name in ((0, "recall@1"), (1, "recall@10")):
+        best = {k: max(range(16), key=lambda i, k=k: np.mean([r[(k, i), d][:, m] for d in drifts])) for k in GRIDS}
+        chosen = {k: GRIDS[k][i] for k, i in best.items()}
+        x = table(pool, make, c, chosen, drifts, seeds)
+        print(f"{make.__name__} {c} {name}, drift {drifts} m")
+        for k in GRIDS:
+            line = " ".join(f"{x[k, d][:, m].mean():.3f}" for d in drifts)
+            if k != "K3":
+                cells = []
+                for d in drifts:
+                    g = x["K3", d][:, m] - x[k, d][:, m]
+                    h = t.ppf(0.975, len(g) - 1) * g.std(ddof=1) / len(g) ** 0.5
+                    cells.append(f"{g.mean():+.3f}±{h:.3f}{'*' if g.mean() - h > 0 else '-' if g.mean() + h < 0 else ' '}")
+                line += "  K3 minus it: " + " ".join(cells)
+            print(f"  {k:19s} {line}  {chosen[k][1]}")
 
 
 if __name__ == "__main__":

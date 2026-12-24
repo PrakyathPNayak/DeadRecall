@@ -78,6 +78,14 @@ def test_e1_occupancy_error_only_favours_null_and_fades_with_uncertainty():
         assert min(gaps) > -1e-3 and max(gaps) < 0.42 and gaps[2] < 0.02 and gaps[3] < 0.01
 
 
+@pytest.mark.xfail(strict=True, reason="E4: a look-alike lost to the top-k cut gets a ratio of 1")
+def test_occupancy_does_not_overclaim_when_a_look_alike_is_cut():
+    """Two equal look-alikes beside the robot, as at alias x40; the top-k cut keeps only one."""
+    near, ratio = np.array([[2.0, 0.0], [-2.0, 0.0]]), np.array([8.0, 8.0])
+    claim = chain(near[:1], ratio[:1], 1.0).responsibilities[0]
+    assert claim < exact(near, ratio, 1.0)[0] + 0.1
+
+
 def test_entry_prior_is_conserved_when_entries_merge():
     xy = np.random.default_rng(0).normal(0, 0.2, (10, 2))
     d3 = build("decoder", {"name": "D3", "place_prior": "entry"}, appearance_model=GivenRatio())
