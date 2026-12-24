@@ -1,12 +1,13 @@
-"""Are F1's responsibilities honest inside the online loop? From raw telemetry, log and truth.
+"""Is F1's null honest inside the online loop, and which updates inflate the heading? From raw files.
 
     uv run python reports/review/scripts/gate_honesty.py <online runs folder>
 
-Only steps before the run is lost count: until the error first passes 30 m. "claimed" is the summed
-responsibility of all candidates; "right" is the part on entries really within 3 m of the robot.
-An honest rule has claimed = the number of steps where a match was right, so right / claimed near 1.
-Steps are split by who held the majority: null ("doubtful") or a candidate ("sure"). Lap 1 is separate,
-because there almost nothing in memory can be right.
+For every step with candidates, F1 claims "one of these is right" with probability 1 - null. Steps are
+binned by that claim and compared with how often it is true, over the bin's steps:
+  usable     a candidate that kept some responsibility is really within 3 m of the robot
+  retrieved  any candidate is, including those the gate threw out
+Honest means claimed = usable. Only steps before the error first passes the cutoff count, since after
+that a wrong estimate, not a wrong rule, may be to blame. Steps are correlated: read these as sizes.
 """
 import json
 import sys
@@ -14,33 +15,39 @@ from pathlib import Path
 import numpy as np
 
 root = Path(sys.argv[1])
-print("condition        lap  steps kind      |  steps  claimed   right  right/claimed | heading var added per run, median and worst")
+EDGES = [0, 0.05, 0.2, 0.5, 0.8, 0.95, 1.0001]
 for c in ("alias01_novel00", "alias04_novel10", "alias10_novel10", "alias40_novel30"):
-    total, added = {}, {}
-    lost = []
+    rows, passes, added = [], {10: 0, 30: 0}, {"null leads": [], "a match leads": []}
     for seed in range(1000, 1020):
         d = root / c / "mixture_null" / f"seed_{seed}"
         with np.load(d / "log.npz") as f, np.load(d / "truth.npz") as g:
-            true, t = g["poses"][f["obs_index"]], f["t"][f["obs_index"]]
+            true = g["poses"][f["obs_index"]]
         s = [json.loads(x) for x in (d / "telemetry.jsonl").open()]
         err = np.hypot(*(np.array([x["estimate"][:2] for x in s]) - true[:, :2]).T)
-        end = int(np.argmax(err > 30)) if (err > 30).any() else len(s)
-        lost.append(t[end] if end < len(s) else np.inf)
-        var = np.array([x["cov"][2][2] for x in s])
-        for i in range(1, end):
-            r = np.array(s[i]["responsibilities"])
-            if not s[i]["accepted"] or not len(r):
+        first = {k: int(np.argmax(err > k)) if (err > k).any() else len(s) for k in passes}
+        for k in passes:
+            passes[k] += first[k] < len(s)
+        grew = {k: 0.0 for k in added}
+        for i in range(1, first[30]):
+            ids = np.array((s[i]["candidates"] or {"ids": []})["ids"], int)
+            if not len(ids):
                 continue
-            ids = np.array(s[i]["candidates"]["ids"])
+            q = np.array(s[i]["responsibilities"] or np.zeros(len(ids)))
             ok = np.hypot(*(true[ids, :2] - true[i, :2]).T) <= 3
-            key = 1 if i < len(s) // 3 else 2, "sure" if r.max() > s[i]["null_weight"] else "doubtful"
-            v = total.setdefault(key, np.zeros(3))
-            v += 1, r.sum(), r[ok].sum()
-            a = added.setdefault(key, {})
-            a[seed] = a.get(seed, 0) + var[i] - var[i - 1]
-    for key in sorted(total):
-        n, claimed, right = total[key]
-        a = list(added[key].values())
-        print(f"{c:16s} {'1' if key[0] == 1 else '2-3':4s} {key[1]:15s} | {n:6.0f} {claimed:8.1f} {right:7.1f}   {right / claimed:6.2f}        | {np.median(a):+.3f} {np.max(a):+.2f}")
-    k = np.isfinite(lost)
-    print(f"{c}: {k.sum()} of 20 runs pass 30 m, {sum(np.array(lost) < 629)} of them on lap 1")
+            rows.append((1 if i < len(s) // 3 else 2, i < first[10], 1 - s[i]["null_weight"], (ok & (q > 0)).any(), ok.any()))
+            if s[i]["accepted"]:
+                grew["null leads" if s[i]["null_weight"] > 0.5 else "a match leads"] += s[i]["cov"][2][2] - s[i - 1]["cov"][2][2]
+        for k, v in grew.items():
+            added[k].append(v)
+    a = np.array(rows, float)
+    print(f"\n{c}: {passes[10]} of 20 runs pass 10 m, {passes[30]} pass 30 m")
+    for k, v in added.items():
+        print(f"  heading variance gained on accepted steps where {k}, before 30 m: median {np.median(v):+.3f}, worst {np.max(v):+.2f} rad^2")
+    for cut in (30, 10):
+        for lap in (1, 2):
+            b = a[(a[:, 0] == lap) & ((cut == 30) | (a[:, 1] == 1))]
+            print(f"  before {cut} m, lap {'1' if lap == 1 else '2-3'}:  steps {len(b)}, claimed {b[:, 2].sum():.1f}, usable {b[:, 3].sum():.0f}, retrieved {b[:, 4].sum():.0f}")
+            for lo, hi in zip(EDGES, EDGES[1:]):
+                x = b[(b[:, 2] >= lo) & (b[:, 2] < hi)]
+                if len(x):
+                    print(f"    claim {lo:4.2f}-{min(hi, 1):4.2f}: {len(x):6d} steps, claimed {x[:, 2].mean():6.3f}  usable {x[:, 3].mean():6.3f}  retrieved {x[:, 4].mean():6.3f}")

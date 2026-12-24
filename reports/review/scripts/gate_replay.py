@@ -91,7 +91,7 @@ def run(job):
     when = log["t"][idx]
     x, P, done = np.zeros(3), 1e-9 * np.eye(3), 0
     X, C = np.zeros((n, 3)), np.zeros((n, 3, 3))
-    pump = np.zeros(2)  # heading variance added by intersection, and by the spread of means
+    pump = 0.0  # heading variance that updates really added, after any change the variant makes
     for i in range(n):
         cut = slice(done, idx[i] + 1)
         x, P = move(x, P, log["t"][cut], log["v"][cut], log["omega"][cut], dt, q)
@@ -140,7 +140,6 @@ def run(job):
                     mean += b / total * out[0]
                     second = second + b / total * out[1]
                 spread = sum(b * np.outer(s, s) for b, s in first) - np.outer(mean, mean)
-                pump += second[2, 2] - P[2, 2], spread[2, 2]
                 new = second + spread
                 if variant == "only_ci":
                     new = second + spread * np.array([[1, 1, 0], [1, 1, 0], [0, 0, 0]])
@@ -151,11 +150,15 @@ def run(job):
                 if "pump" in variant and new[2, 2] > P[2, 2]:
                     k = np.array([1, 1, np.sqrt(P[2, 2] / new[2, 2])])
                     new = new * np.outer(k, k)
+                pump += new[2, 2] - P[2, 2]
                 x, P = x + mean, (new + new.T) / 2
                 x[2] = wrap(x[2])
         X[i], C[i] = x, P
     err = np.hypot(*(X - true)[:, :2].T)
-    out = dict(seed=seed, rms=float(np.sqrt(np.mean(err**2))), pump=pump.tolist(), sd=float(np.sqrt(C[-1][2, 2])),
+    e = X - true
+    e[:, 2] = wrap(e[:, 2])
+    nees = np.einsum("ia,ia->i", e, np.linalg.solve(C, e[..., None])[..., 0])
+    out = dict(seed=seed, rms=float(np.sqrt(np.mean(err**2))), pump=float(pump), cover=float(np.mean(nees[10:] <= 7.814727903251179)), sd=float(np.sqrt(C[-1][2, 2])),
                sd_pos=float(np.median(np.sqrt(np.trace(C[:, :2, :2], axis1=1, axis2=2)))))
     if variant == "same" and seed < 2000:
         logged = np.array([json.loads(s)["estimate"] for s in (d / "telemetry.jsonl").open()])
@@ -177,8 +180,8 @@ if __name__ == "__main__":
         r = [o for name, o in got if name == v]
         x = np.array([o["rms"] for o in r])
         print(f"  {v:10s} median {np.median(x):6.1f}  worst {x.max():6.1f}  worse than dead reckoning {np.mean([o['rms'] > base[o['seed']] for o in r]):4.0%}"
-              f" | heading sd at the end, median {np.median([o['sd'] for o in r]):6.2f} rad | heading variance added, median: intersection {np.median([o['pump'][0] for o in r]):+7.3f},"
-              f" spread {np.median([o['pump'][1] for o in r]):+7.3f} | position sd {np.median([o['sd_pos'] for o in r]):6.1f} m")
+              f" | heading sd at the end, median {np.median([o['sd'] for o in r]):6.2f} rad | heading variance added by updates, median {np.median([o['pump'] for o in r]):+7.3f}"
+              f" | inside the 95% region, mean {np.mean([o['cover'] for o in r]):4.0%} | position sd {np.median([o['sd_pos'] for o in r]):6.1f} m")
         if v == "same" and start < 2000:
             for o in r:
                 print(f"     seed {o['seed']}: replay rms {o['rms']:7.2f}, logged {o['gap'][2]:7.2f}; largest gap on lap 1 {o['gap'][0]:.1e} m, ever {o['gap'][1]:.1e} m")
