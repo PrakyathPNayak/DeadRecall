@@ -7,8 +7,8 @@ lap repeats the same path, places and looks exactly, with fresh descriptor noise
 **Odometry.** The noise model is written out in ``world/proprio.py``. The drift numbers were set on
 the tuning seeds 1000-1019 so that the median RMS position error of dead reckoning is near 10 m,
 the figure in Pilot A: it is 10.4 m there, and 9.7 m over seeds 300-599. The worst tuning seed,
-1014 (36 m), is a genuine 3.8-sigma draw of gyro noise, not a fault. ``drift`` multiplies all four
-sigmas, in the simulation and in ``nominal``.
+1014 (36 m), is a rare draw, not a fault: its final heading error is 3.5 standard deviations.
+``drift`` multiplies all four sigmas, in the simulation and in ``nominal``.
 
 **Appearance.** The lap is cut into places about ``place_spacing`` metres long. Each place has a
 *look*, a random unit vector, and an observation is that vector plus fresh Gaussian noise of

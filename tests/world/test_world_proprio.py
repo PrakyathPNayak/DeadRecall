@@ -130,6 +130,35 @@ def test_noise_matches_the_predicted_covariance(runs, start, length):
     assert 1.8 < approx < 4.0  # the 3D approximation: loose by design, see the module docstring
 
 
+@pytest.mark.parametrize("source", ["sigma_v", "sigma_omega", "sigma_bias", "sigma_scale"])
+def test_each_noise_source_alone_has_the_predicted_variance(source):
+    """The sources are mixed above, where gyro white noise could hide an error in the others."""
+    nominal = {k: (x if k == source else 0.0) for k, x in NOMINAL.items()}
+    worlds = [make(s, obs_every=5000, **nominal) for s in SEEDS]
+    log, path = worlds[0][0], worlds[0][1].poses
+    stops = np.array([1500, 12000, 17000])  # near a lobe tip, and later; no closed lap
+    v = np.stack([w.v for w, _ in worlds], axis=1)
+    omega = np.stack([w.omega for w, _ in worlds], axis=1)
+    n = len(worlds)
+    means, covs = build("proprio", {"name": "wheel_gyro", "nominal": nominal}).propagate(
+        np.zeros((n, 3)), np.zeros((n, 3, 3)), log.t, v, omega, log.dt, stops - 1
+    )
+    for i, stop in enumerate(stops):
+        error = means[i] - path[stop - 1]
+        error[:, 2] = wrap_angle(error[:, 2])
+        exact = np.diag(exact_covariance(path, log.t, log.dt, nominal, 0, stop))
+        position = (error[:, :2] ** 2).sum(axis=1).mean() / exact[:2].sum()
+        approx = covs[i, :, [0, 1], [0, 1]].sum(axis=0).mean() / exact[:2].sum()
+        print(f"{source} alone, {stop / 10:.0f} m: position variance over exact: "
+              f"measured {position:.2f}, wheel_gyro {approx:.2f}")
+        # The ratio has standard deviation sqrt(2 / 300) = 0.08 at worst; allow four.
+        assert abs(position - 1) < 0.33
+        if exact[2] > 0:
+            assert abs((error[:, 2] ** 2).mean() / exact[2] - 1) < 0.33
+        else:
+            assert np.abs(error[:, 2]).max() < 1e-6
+
+
 def filter_with_fixes(runs, every, sigma):
     """A Kalman filter given independent position fixes. NEES (K, seeds) just before each fix."""
     log, path, v, omega = runs
@@ -166,13 +195,32 @@ def test_heading_variance_of_dead_reckoning_is_exact(runs):
         assert cov[2, 2] == pytest.approx(exact[2, 2], rel=1e-9)
 
 
-def test_drift_is_near_ten_metres_on_the_tuning_seeds():
-    """The figure in Pilot A: the median over seeds 1000-1019 of the RMS position error."""
-    rms = []
-    for seed in range(1000, 1020):
+def rms_drift(seeds):
+    out = []
+    for seed in seeds:
         log, truth = make(seed)
         track = dead_reckon(log)
         error = np.linalg.norm(track.means[:, :2] - truth.poses[track.index, :2], axis=1)
-        rms.append(np.sqrt((error**2).mean()))
-    print(f"RMS error: median {np.median(rms):.1f} m, worst {max(rms):.1f} m")
-    assert 8 < np.median(rms) < 12
+        out.append([np.sqrt((error**2).mean()), error.mean(), np.median(error)])
+    return np.array(out)
+
+
+@pytest.mark.parametrize("seeds", [range(1000, 1020), SEEDS], ids=["tuning", "300-599"])
+def test_drift_is_near_ten_metres(seeds):
+    """Pilot A has 10 m. Per-seed error over time is summarised as RMS, mean and median."""
+    drift = rms_drift(seeds)
+    middle, worst = np.median(drift, axis=0), drift.max(axis=0)
+    print(f"seeds {seeds}: median over seeds of RMS, mean, median error: {middle.round(1)} m, "
+          f"worst seed {worst.round(1)} m")
+    assert 8 < middle[0] < 12
+
+
+def test_the_worst_tuning_seed_is_a_rare_draw_not_a_fault():
+    log, truth = make(1014)
+    clean, _ = make(1014, drift=0.0)
+    # Heading error from gyro white noise and bias together, in standard deviations.
+    total = (log.omega - clean.omega).sum() * log.dt
+    exact = exact_covariance(truth.poses, log.t, log.dt, NOMINAL, 0, len(log.t))
+    z = total / np.sqrt(exact[2, 2])
+    print(f"seed 1014: final heading error is {z:.1f} standard deviations")
+    assert 3 < abs(z) < 4.5

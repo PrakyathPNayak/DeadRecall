@@ -9,6 +9,7 @@ import yaml
 
 from deadrecall.contracts import SensorLog
 from deadrecall.registry import build
+from deadrecall.world.fig8 import _deal_looks
 
 PILOT_A = yaml.safe_load((Path(__file__).parents[2] / "configs/data/pilot_a.yaml").read_text())
 
@@ -126,6 +127,16 @@ def test_alias_groups_have_the_right_size_and_are_far_apart(alias, seed):
     # Centres are estimated from the observations, hence the 1 m allowance.
     assert min(gaps) > min(20.0, 0.2 * 629 / alias) - 1.0
     assert np.median(gaps) > 60.0  # spread over the map
+
+
+@pytest.mark.parametrize("alias", [2, 3, 4, 10, 40])
+def test_dealing_looks_succeeds_on_every_seed(alias):
+    """A failure here would first show up as a crash on some later seed."""
+    log, truth = make(dim=2)
+    at = truth.poses[log.obs_index, :2]
+    centres = np.stack([at[truth.obs_place == p].mean(axis=0) for p in range(320)])
+    for seed in range(200):
+        _deal_looks(centres, alias, min(20.0, 0.2 * 629.3 / alias), np.random.default_rng(seed))
 
 
 def test_aliased_places_cannot_be_told_apart_but_other_places_can(aliased):
