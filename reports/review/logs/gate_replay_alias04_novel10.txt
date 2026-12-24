@@ -1,0 +1,25 @@
+commit e2e7269, src clean: yes
+alias04_novel10, 20 seeds. dead reckoning median 10.4 m
+  same       median    4.4  worst   64.4  worse than dead reckoning  15% | heading sd at the end, median   0.11 rad | heading variance added by updates, median  -0.011 | inside the 95% region, mean  95% | position sd    5.9 m
+     seed 1000: replay rms    4.20, logged    4.20; largest gap on lap 1 2.4e-12 m, ever 1.7e-07 m
+     seed 1001: replay rms    6.01, logged    6.01; largest gap on lap 1 1.5e-12 m, ever 2.9e-07 m
+     seed 1002: replay rms    3.98, logged    3.98; largest gap on lap 1 2.0e-12 m, ever 1.6e-07 m
+     seed 1003: replay rms    4.55, logged    4.55; largest gap on lap 1 2.6e-12 m, ever 1.2e-07 m
+     seed 1004: replay rms    4.28, logged    4.28; largest gap on lap 1 1.8e-12 m, ever 5.6e-07 m
+     seed 1005: replay rms    2.67, logged    2.67; largest gap on lap 1 3.4e-12 m, ever 1.4e-07 m
+     seed 1006: replay rms    7.80, logged    7.80; largest gap on lap 1 6.0e-13 m, ever 6.2e-07 m
+     seed 1007: replay rms    3.95, logged    3.95; largest gap on lap 1 8.9e-13 m, ever 7.9e-08 m
+     seed 1008: replay rms    3.16, logged    3.16; largest gap on lap 1 6.9e-13 m, ever 2.8e-07 m
+     seed 1009: replay rms    6.29, logged    6.29; largest gap on lap 1 1.0e-12 m, ever 2.8e-07 m
+     seed 1010: replay rms    5.08, logged    5.08; largest gap on lap 1 9.6e-13 m, ever 2.3e-07 m
+     seed 1011: replay rms    3.93, logged    3.93; largest gap on lap 1 6.6e-13 m, ever 3.6e-06 m
+     seed 1012: replay rms    4.74, logged    4.74; largest gap on lap 1 3.1e-12 m, ever 4.5e-08 m
+     seed 1013: replay rms    5.52, logged    5.52; largest gap on lap 1 1.6e-12 m, ever 1.0e-07 m
+     seed 1014: replay rms   22.78, logged   22.78; largest gap on lap 1 2.6e-12 m, ever 1.3e-07 m
+     seed 1015: replay rms    2.99, logged    2.99; largest gap on lap 1 8.9e-13 m, ever 3.5e-07 m
+     seed 1016: replay rms    4.81, logged    4.81; largest gap on lap 1 1.8e-12 m, ever 2.1e-07 m
+     seed 1017: replay rms    4.19, logged    4.19; largest gap on lap 1 1.6e-12 m, ever 1.6e-07 m
+     seed 1018: replay rms    3.15, logged    3.15; largest gap on lap 1 2.1e-12 m, ever 2.5e-07 m
+     seed 1019: replay rms   64.45, logged   64.45; largest gap on lap 1 9.1e-13 m, ever 1.7e-06 m
+  sure       median    4.4  worst   22.5  worse than dead reckoning  10% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.011 | inside the 95% region, mean  97% | position sd    5.9 m
+  oracle     median    4.2  worst   22.1  worse than dead reckoning   5% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.012 | inside the 95% region, mean  97% | position sd    5.9 m

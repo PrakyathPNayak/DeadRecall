@@ -1,0 +1,32 @@
+commit e2e7269, src clean: yes
+alias10_novel10, 20 seeds. dead reckoning median 10.4 m
+  same       median    6.5  worst   93.3  worse than dead reckoning  45% | heading sd at the end, median   0.28 rad | heading variance added by updates, median  +0.055 | inside the 95% region, mean  88% | position sd    5.9 m
+     seed 1000: replay rms    5.69, logged    5.69; largest gap on lap 1 2.4e-12 m, ever 2.9e-07 m
+     seed 1001: replay rms   19.73, logged   19.73; largest gap on lap 1 3.3e-08 m, ever 6.3e-07 m
+     seed 1002: replay rms   12.76, logged   12.76; largest gap on lap 1 2.5e-10 m, ever 2.3e-06 m
+     seed 1003: replay rms   50.41, logged   53.36; largest gap on lap 1 4.7e-09 m, ever 1.3e+02 m
+     seed 1004: replay rms    4.26, logged    4.26; largest gap on lap 1 8.1e-09 m, ever 2.8e-07 m
+     seed 1005: replay rms    3.08, logged    3.08; largest gap on lap 1 1.1e-09 m, ever 1.5e-07 m
+     seed 1006: replay rms   45.54, logged   45.41; largest gap on lap 1 6.9e-13 m, ever 2.8e+01 m
+     seed 1007: replay rms    9.46, logged    9.46; largest gap on lap 1 4.4e-08 m, ever 9.3e-07 m
+     seed 1008: replay rms   93.31, logged   87.17; largest gap on lap 1 5.3e-09 m, ever 1.0e+02 m
+     seed 1009: replay rms    7.34, logged    7.34; largest gap on lap 1 8.1e-09 m, ever 5.3e-07 m
+     seed 1010: replay rms    5.38, logged    5.38; largest gap on lap 1 9.5e-13 m, ever 3.3e-07 m
+     seed 1011: replay rms    5.05, logged    5.05; largest gap on lap 1 8.2e-13 m, ever 8.2e-07 m
+     seed 1012: replay rms   12.72, logged   12.72; largest gap on lap 1 3.1e-12 m, ever 1.5e-02 m
+     seed 1013: replay rms    5.25, logged    5.25; largest gap on lap 1 4.1e-09 m, ever 1.0e-06 m
+     seed 1014: replay rms   22.93, logged   22.93; largest gap on lap 1 2.6e-12 m, ever 4.2e-07 m
+     seed 1015: replay rms    5.01, logged    5.01; largest gap on lap 1 2.0e-09 m, ever 4.8e-07 m
+     seed 1016: replay rms    5.14, logged    5.14; largest gap on lap 1 1.4e-12 m, ever 8.1e-07 m
+     seed 1017: replay rms    3.98, logged    3.98; largest gap on lap 1 4.3e-10 m, ever 5.2e-07 m
+     seed 1018: replay rms    3.68, logged    3.68; largest gap on lap 1 4.1e-08 m, ever 2.1e-07 m
+     seed 1019: replay rms   20.10, logged   20.10; largest gap on lap 1 2.1e-07 m, ever 8.0e-05 m
+  oracle     median    4.2  worst   22.2  worse than dead reckoning   5% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.012 | inside the 95% region, mean  97% | position sd    5.9 m
+  sure       median    4.2  worst   37.3  worse than dead reckoning  15% | heading sd at the end, median   0.11 rad | heading variance added by updates, median  -0.010 | inside the 95% region, mean  94% | position sd    5.9 m
+  thin       median    4.6  worst   21.9  worse than dead reckoning  10% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.011 | inside the 95% region, mean  97% | position sd    6.1 m
+  no_pump    median   12.7  worst   30.9  worse than dead reckoning  50% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.012 | inside the 95% region, mean  80% | position sd    5.9 m
+  no_heading median   12.4  worst   46.6  worse than dead reckoning  75% | heading sd at the end, median   0.15 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  55% | position sd    4.5 m
+  only_ci    median    6.3  worst   92.6  worse than dead reckoning  35% | heading sd at the end, median   0.47 rad | heading variance added by updates, median  +0.205 | inside the 95% region, mean  88% | position sd    5.9 m
+  sure_pump  median    5.2  worst   21.0  worse than dead reckoning  25% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.012 | inside the 95% region, mean  93% | position sd    6.0 m
+  none       median   17.8  worst   59.7  worse than dead reckoning  85% | heading sd at the end, median   0.02 rad | heading variance added by updates, median  -0.020 | inside the 95% region, mean  28% | position sd    1.9 m
+  none_sure  median    4.6  worst   25.0  worse than dead reckoning   5% | heading sd at the end, median   0.02 rad | heading variance added by updates, median  -0.020 | inside the 95% region, mean  41% | position sd    0.9 m
