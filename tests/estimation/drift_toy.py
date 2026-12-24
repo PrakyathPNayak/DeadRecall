@@ -87,28 +87,36 @@ def fit_appearance(alias, places=160):
     return build("appearance", "kde_ratio").fit(np.concatenate(same), different)
 
 
-def aliased_run(seed, model, decoder, fusion, alias, novel=0.1, places=160, laps=2, radius=50.0):
+def aliased_run(seed, model, decoder, fusion, alias, novel=0.1, places=160, laps=2, radius=50.0,
+                looks_per_place=1, trace=None):
     """The whole chain on a larger loop. Returns the position RMSE of every lap.
 
-    ``decoder=None`` is dead reckoning. The noise does not depend on the decoder.
+    ``decoder=None`` is dead reckoning. The noise does not depend on the decoder. The heaviest
+    component is the estimate, as in the arena. ``looks_per_place`` > 1 observes each place several
+    times in passing. ``trace`` collects at every step the largest weight, the error, and the NEES
+    of the position under the whole belief's second moment, which is what the arena scores.
     """
     rng = np.random.default_rng(seed)
     looks = _looks(rng, places, alias)
-    step, turn = 2 * radius * np.sin(np.pi / places), 2 * np.pi / places
+    steps = places * looks_per_place
+    step, turn = 2 * radius * np.sin(np.pi / steps), 2 * np.pi / steps
     move = np.array([step * np.cos(turn / 2), step * np.sin(turn / 2), turn])
-    sigma = np.array([0.10, 0.10, 0.015])
+    sigma = np.array([0.10, 0.10, 0.015]) / np.sqrt(looks_per_place)
     if decoder is not None:
         decoder = build("decoder", decoder, appearance_model=model)
         fusion = build("fusion", fusion)
-    truth, mean, cov = np.zeros(3), np.zeros(3), np.eye(3) * 1e-8
+    truth, belief = np.zeros(3), Belief.single(np.zeros(3), np.eye(3) * 1e-8)
     seen, poses, covs, errors = [], [], [], []
-    for i in range(laps * places):
+    for i in range(laps * steps):
         truth = _advance(truth, move)
-        mean, cov = _predict(mean, cov, move + rng.normal(size=3) * sigma, np.diag(sigma**2))
-        look = _see(looks[i % places], rng)
+        odom = move + rng.normal(size=3) * sigma
+        ahead = [_predict(m, p, odom, np.diag(sigma**2))
+                 for m, p in zip(belief.means, belief.covs, strict=True)]
+        belief = Belief(*map(np.array, zip(*ahead, strict=True)), belief.weights)
+        look = _see(looks[i // looks_per_place % places], rng)
         nothing = _see(rng.normal(size=look.shape), rng)
         look = nothing if rng.random() < novel else look
-        n = i - 20  # never the last 40 m
+        n = i - 20 * looks_per_place  # never the last 40 m
         if decoder is not None and n > 0:
             similarity = np.array(seen[:n]) @ look
             top = np.argsort(-similarity)[:10]
@@ -117,14 +125,20 @@ def aliased_run(seed, model, decoder, fusion, alias, novel=0.1, places=160, laps
                 poses=np.array(poses)[top], covs=np.array(covs)[top],
                 submap_ids=np.zeros(len(top), int), written_at=top.astype(float), n_searched=n,
             )
-            belief = Belief.single(mean, cov)
-            post = fusion.update(belief, decoder.decode(c, belief), make_context(c)).posterior
-            mean, cov = post.means[0], post.covs[0]
+            context = make_context(c, moved=np.hypot(*odom[:2]))
+            belief = fusion.update(belief, decoder.decode(c, belief), context).posterior
+        mean, cov = belief.means[belief.best], belief.covs[belief.best]
         seen.append(look)
         poses.append(mean)
         covs.append(cov)
         errors.append(np.sum((mean - truth)[:2] ** 2))
-    return np.sqrt(np.reshape(errors, (laps, places)).mean(1))
+        if trace is not None:
+            off = (belief.means - mean)[:, :2]
+            whole = np.einsum("h,hij->ij", belief.weights, belief.covs[:, :2, :2])
+            whole += np.einsum("h,hi,hj->ij", belief.weights, off, off)
+            e = (mean - truth)[:2]
+            trace.append((belief.weights.max(), np.sqrt(errors[-1]), e @ np.linalg.solve(whole, e)))
+    return np.sqrt(np.reshape(errors, (laps, steps)).mean(1))
 
 
 def study(seeds, correlation, **kw):

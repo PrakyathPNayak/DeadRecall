@@ -34,13 +34,13 @@ def make_candidates(xy, similarity=None, cov=0.1, n_searched=None):
     )
 
 
-def make_context(candidates=None):
+def make_context(candidates=None, moved=0.0):
     return StepContext(
         t=0.0,
         candidates=make_candidates(np.zeros((0, 2))) if candidates is None else candidates,
         submap_id=0,
         submap_poses={0: np.zeros(3)},
-        odom_delta=np.zeros(3),
+        odom_delta=np.array([moved, 0.0, 0.0]),
         odom_cov=np.eye(3) * 1e-4,
     )
 
