@@ -3,6 +3,8 @@ phase1_prior_map: {config: configs/experiments/phase1_prior_map.yaml}
 phase1_online:    {config: configs/experiments/phase1_online.yaml}
 phase1b_prior_map: {config: configs/experiments/phase1b_prior_map.yaml}
 phase1b_online:    {config: configs/experiments/phase1b_online.yaml}
+phase1c_prior_map: {config: configs/experiments/phase1c_prior_map.yaml}
+phase1c_online:    {config: configs/experiments/phase1c_online.yaml}
 pilot_b:                      # Pilots B and C, owned by memory
   script: experiments/pilot_b.py
   run: [run, runs/pilot_b]

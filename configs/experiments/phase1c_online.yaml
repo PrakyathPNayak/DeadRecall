@@ -1,0 +1,43 @@
+# THIRD and last Phase 1 gate: the second failed (reports/GATE2.md). Same worlds and rows on unseen
+# seeds, plus F2. Pass rules: .agent/PHASE1.md, "Third gate".
+# Phase 1 gate, part 2: the real test. The memory is written by the drifting estimator itself, on
+# the same worlds as phase1_prior_map. uv run python -m deadrecall.arena.run <this file>
+name: phase1c_online
+mode: online
+seeds: gate3                  # 1200-1219, from configs/splits.yaml
+world: {name: fig8, laps: 3}   # the four worlds of configs/data/pilot_a.yaml
+map_laps: 1                   # unused here; kept so that both experiments cut the same worlds
+proprio: {name: wheel_gyro}
+memory: {name: standard, key: K0, index: exact, update: M0}
+appearance: {name: kde_ratio}
+loop: {k: 10, exclude_recent_s: 20, submap_length_m: 10}
+conditions:
+  alias01_novel00: {alias: 1, novel: 0.0}
+  alias04_novel10: {alias: 4, novel: 0.1}
+  alias10_novel10: {alias: 10, novel: 0.1}
+  alias40_novel30: {alias: 40, novel: 0.3}
+baseline: dead_reckoning
+# correlation is "ci": remembered positions share the drift of the pose. The gate is judged on
+# the rows without `extra`; they are fixed in .agent/PHASE1.md, "Settings for the gate".
+methods:
+  dead_reckoning: {}
+  mean:
+    decoder: {name: D1, include_spread: false}
+    fusion: {name: F0, gate: 1.0, correlation: ci}
+  top1:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 1.0, correlation: ci}
+  top1_gated:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 0.99, correlation: ci}
+  mixture_null:
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F1, max_null: 0.5, gate: 0.99, correlation: ci, area: 10000}
+  hypotheses:                # F2: several hypotheses. The row under test
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F2, gate: 0.99, correlation: ci, area: 10000, look_length: 3.0, merge_sigma: 0.5, prune: 1.0e-4, max_branches: 30}
+# Configurations tried per method before this file was fixed. Equal budgets, or say why not.
+tuning: >-
+  no method was run on these seeds beforehand. F2: 5 configurations online on seeds 1000-1019 and
+  1100-1119, and the first one was kept (plus one check with a surveyed map). F1: its rule was chosen on
+  1000-1019 and 4100-4119. Gated top-1, mean and top-1 were never tuned
