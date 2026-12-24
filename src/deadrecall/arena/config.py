@@ -18,7 +18,7 @@ SHARED = {
     "appearance": {"name": "kde_ratio"},
     "map_laps": 1,
     "loop": {},
-    "timeout_s": 300,
+    "timeout_s": 1800,  # for a hung run only: a busy machine must not fail a slow one
     "imports": [],  # extra modules that register plug-ins (tests use this)
 }
 OPTIONAL = {*SHARED, "processes", "tuning", "notes"}
