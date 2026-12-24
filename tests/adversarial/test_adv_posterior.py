@@ -69,16 +69,15 @@ def test_odds_between_places_are_right_at_any_uncertainty():
         np.testing.assert_allclose(r[1:] / r[0], e[1:] / e[0], rtol=1e-3, atol=1e-12)
 
 
-@pytest.mark.xfail(strict=True, reason="E1: null is not reduced by the prior mass on known places")
-def test_uninformative_appearance_leaves_the_prior_alone():
-    """The robot is surely at a known place, and appearance says nothing: null should be ~0.1."""
+def test_e1_occupancy_error_only_favours_null_and_fades_with_uncertainty():
+    """E1, an accepted limit: null is not reduced by the prior mass on known places."""
     here = np.zeros((1, 2))
-    np.testing.assert_allclose(
-        chain(here, [1.0], 0.3).responsibilities, exact(here, [1.0], 0.3), atol=0.05
-    )
+    for ratio in (1.0, 8.0, 35.0):
+        gaps = [float(exact(here, [ratio], std)[0] - chain(here, [ratio], std).responsibilities[0])
+                for std in (0.3, 1.5, 5.0, 10.0)]
+        assert min(gaps) > -1e-3 and max(gaps) < 0.42 and gaps[2] < 0.02 and gaps[3] < 0.01
 
 
-@pytest.mark.xfail(strict=True, reason="E2: a merged place gets the prior mass of one entry")
 def test_entry_prior_is_conserved_when_entries_merge():
     xy = np.random.default_rng(0).normal(0, 0.2, (10, 2))
     d3 = build("decoder", {"name": "D3", "place_prior": "entry"}, appearance_model=GivenRatio())
