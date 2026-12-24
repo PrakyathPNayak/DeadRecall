@@ -90,8 +90,8 @@ change is confirmed on unseen seeds. **It survives.** New rule minus plain rule,
 | 0.0, same on all seeds | +0.02 [-0.01, +0.07] m | -0.6 [-6.1, -0.2] m, better on 18 of 20 | -57 [-87, -29] m, better on 19 of 20 |
 
 **It has a cost the summary omits:** the worst x10 seed, 1109, is one the new rule made worse: 35.3 m
-and 27% coverage, against 10.9 m and 91% with the plain rule (gated top-1: 10.2 m). It skipped the doubtful updates that would have pulled the
-estimate back at the start of lap 2. This is the timidity that `PHASE1.md` lists as a known risk.
+and 27% coverage, against 10.9 m and 91% with the plain rule (gated top-1: 10.2 m). At the start of lap 2 the plain
+rule's doubtful updates took the error from 16.7 to 0.5 m in 30 s (630 to 660 s); the new rule skipped them all. This is the timidity that `PHASE1.md` lists as a known risk.
 
 ## 5. Not checked
 - Whether another threshold, or F2, would pass. I tried neither.
