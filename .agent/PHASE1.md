@@ -80,6 +80,8 @@ seeds `gate3` (1200-1219), run once. F2 may be developed on `tuning` and `gate2`
 number of configurations tried is reported. Rules 1 to 5 and 7 of the second gate apply to F2 in place of
 the mixture row, and:
 8. x10 and x40: F2 fails on fewer seeds than F1 (`max_null: 0.5`) on the same seeds.
+Intervals of paired differences are **exact** order-statistic intervals (6th to 15th of 20 values), not
+bootstraps. Added before any F2 result was reported to the lead: at gate 2 the two disagreed on rule 1.
 **There is no fourth gate.** Each try adds a chance of passing by luck, so if this fails, Phase 1 closes
 with that as its result: retrieval helps up to the alias level where the rules hold, and not beyond.
 All three gates are reported.

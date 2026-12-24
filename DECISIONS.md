@@ -35,6 +35,7 @@ Format: choice, reason, alternatives. Newest last.
 | 29 | 2026-12-25 | F2 starts as a Gaussian sum, not particles | `Belief` and `wheel_gyro` already carry several components; particles need the gyro bias sampled | Particle filter, as PROJECT.md lists; still open if the sum is not enough |
 | 30 | 2026-12-25 | With several hypotheses, the reported pose is the heaviest one and its covariance is the whole belief's second moment about it | Otherwise coverage judges one branch and ignores the doubt. Single-Gaussian results do not change | Covariance of the heaviest branch; mixture mean, a place where the robot may never have been |
 | 31 | 2026-12-25 | A third gate on seeds 1200-1219 is the last one | Repeating gates until one passes is not a test | No limit |
+| 32 | 2026-12-25 | Paired differences get an exact order-statistic interval | At gate 2, rule 1 at x10 held with the bootstrap and not with the exact interval | Keep the bootstrap |
 
 ## Known limits to carry into the report
 
