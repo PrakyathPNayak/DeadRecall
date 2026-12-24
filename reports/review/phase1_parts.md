@@ -16,7 +16,7 @@ final report: Pilot B's conclusion about K3 (P1) and the stated NEES range (W1).
 |---|---|---|---|
 | P1 | Should fix | "K3 has no win over the best simple method" holds only at Pilot B's settings | Open |
 | P2 | Should fix | K3 and K4 ignore the uncertainty of stored positions; K5 uses it | Open |
-| E3 | Should fix | With k = 10 the mixture stops trusting right matches once the pose sd nears 10 m | Open |
+| E3 | Should fix | At alias x10 and k = 10 the mixture stops trusting right matches once the pose sd nears 10 m | Open |
 | W1 | Should fix | `wheel_gyro` NEES reaches 4.9; the docs say 3.9 at most | Open |
 | E4 | Note | D3 `occupancy` can claim too much, so "only ever favours null" is wrong | Open, strict xfail |
 | L1 | Note | Building the odometry model loads the simulator and `load_truth` | Open, strict xfail |
@@ -79,9 +79,13 @@ minus the rival; **bold** means the paired 95% interval is above zero, *italic* 
 
 * The file's explanation survives and is the real result: K3 is a noisy copy of K4's closed form, and
   wins only where K4's shortlist misses. A longer shortlist removes the win.
-* "H2 is leaning towards rejection" is not supported. H2 compares recall@10 for K3 and K4, and its
-  verdict turns on K4's shortlist size, which the hypothesis does not fix. **Settle that size, or
-  tune it, before Phase 2 looks at H2.**
+* "H2 is leaning towards rejection" is not supported. Its rejection rule needs *no* drift level where
+  K3's recall@10 is higher with separate 95% intervals. On `fig8` x40 with a shortlist of 50 there are
+  two: 0.93 against 0.74 at 5 m, and 0.79 against 0.68 at 10 m, untuned.
+* **But the direction is the opposite of H2's claim**, that K3 wins when drift is *large*. K3's lead
+  shrinks as drift grows, and on `fig8` x40 it is gone by 40 m.
+* The verdict turns on K4's shortlist size, which H2 does not fix. **Settle that size, or tune it,
+  and say what "large" means, before Phase 2 looks at H2.**
 
 Command: script `pilot_b_check.py tuned0`, and `tuned1` to `tuned4` for the other worlds.
 
@@ -96,7 +100,7 @@ Command: script `pilot_b_check.py why`.
 
 ## Estimator
 
-### E3. With k = 10 the mixture stops trusting right matches near 10 m (should fix)
+### E3. At alias x10 the mixture stops trusting right matches near 10 m (should fix)
 
 One query at a time on `fig8`, with a complete true map and an honest prior, at alias x10 and a pose sd
 of 10 m. "Acts" means that one place gets more than half of the responsibility.
@@ -109,14 +113,23 @@ of 10 m. "Acts" means that one place gets more than half of the responsibility.
 | D3 `occupancy`, k = 50 | 1.7% | 100% |
 | Bayes over every entry, map known to be complete | 86% | 91% |
 
-* **In `entry` mode the top-10 cut causes it.** Entries that were not retrieved go to null.
+* **In `entry` mode the top-10 cut causes it at x10.** Entries that were not retrieved go to null.
 * **In `occupancy` mode the model causes it.** All unmapped ground, on or off the road, stays with null.
   That caution has a purpose: on a half-built map, the "every entry" rule was wrong and over 90% sure
   in 18% of queries.
 
-The error is conservative, and it touches main gate rows. A weak `mixture_null` row at x10 or x40 is
-therefore not evidence that the descriptors lack place information. It may also feed the known tail:
-once the pose is 10 m uncertain, single observations rarely bring it back. I have not tested that link.
+The other worlds differ:
+
+* **x1 and x4** are less affected: at 10 m and k = 10, `entry` still acts on 99% and about 65%.
+* **x40 at 3 m:** the decoder is the limit. It acts on about 15% of queries at k = 10, while the
+  "every entry" rule acts on 64% and is right in 90% of them.
+* **x40 at 10 m:** the information itself is scarce. The "every entry" rule acts on only 23% and is
+  right in 49% of them. A larger k does not help: D3 acts on none at k = 50.
+
+The error is conservative, and it touches main gate rows. A weak `mixture_null` row at x10 is therefore
+not evidence that the descriptors lack place information. At x40 it may be, once the pose is lost. This
+may also feed the known tail: at x10, a pose 10 m uncertain is rarely brought back by single
+observations. I have not tested that link.
 
 Commands: scripts `posterior_after_fix.py 10`, `posterior_after_fix.py 50` and
 `posterior_calibration.py 10`.
@@ -125,7 +138,7 @@ Commands: scripts `posterior_after_fix.py 10`, `posterior_after_fix.py 50` and
 
 **E1, accepted.** Null does not shrink when the robot is surely at a known place. The stated bound of
 0.03 holds at a ratio of 35. A typical true match at x40 has a ratio of 8, where the bias for one
-isolated place can reach 0.11.
+isolated place can reach 0.11 (script `posterior_grid.py`).
 
 **E4, open.** The docstring says that the error "only ever favours null". Against an exact posterior over
 every entry, D3 claims at least 0.1 too much in these shares of queries (complete map):
@@ -136,9 +149,11 @@ every entry, D3 claims at least 0.1 too much in these shares of queries (complet
 | x10, worst sd | 2.9% | 1.7% |
 | x40, pose sd 5 m | 12.5% | 7.5% |
 
-There are two causes. A look-alike lost to the top-k cut is scored at a ratio of 1. Also, places 2 m
-apart overlap at `sigma_place` = 1.5 m, so the same ground counts twice. At x4 only the second applies,
-because 50 candidates hold every look-alike. I did not separate them at x40.
+There are two causes. The firm one is the top-k cut: a look-alike that was not retrieved is scored at a
+ratio of 1, and the strict xfail shows this. The other is overlap: places 2 m apart share ground at
+`sigma_place` = 1.5 m. The x4 figure comes entirely from that, and depends on my choice to share the
+ground out so that it counts once. With the raw overlapping places as the reference, x4 shows no
+overclaim. I did not separate the two causes at x40.
 
 In practice this is mild. On a complete map, claims above 0.5 were still right more often than stated in
 every condition. The docstring needs correcting, not the gate.
