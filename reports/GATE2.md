@@ -3,7 +3,7 @@
 **Trace:** commit `467f1a9`, clean; seeds `gate2` 1100-1119, run once; 0 of 1040 runs crashed. Raw logs in the
 `phase1` worktree: `runs/phase1b_online/20261225T032343_467f1a9` and
 `runs/phase1b_prior_map/20261225T033254_467f1a9`. Pass rules: `.agent/PHASE1.md`, "Second gate".
-Not yet re-scored by the skeptic.
+Re-scored by the skeptic from the raw logs: same verdict, no mismatch (`reports/review/phase1_gate2.md`).
 
 Online half, the mixture. RMSE in metres. Dead reckoning: median 9.3, worst 24.8 (seed 1112).
 
@@ -29,6 +29,13 @@ Online half, the mixture. RMSE in metres. Dead reckoning: median 9.3, worst 24.8
 **The F1 fix is confirmed on unseen seeds but is not enough.** The plain rule fails on 10/20 seeds at x10 and
 20/20 at x40, against 6/20 and 10/20 with the fix. The gain is smaller than on the seeds the fix was
 chosen on (x40: 39% of the median error removed there, 10% here).
+
+**What the re-score adds.**
+- Rule 1 at x10 is fragile: the exact interval is [-4.7, +0.3]. Rule 2 shows no benefit at x40.
+- Low coverage at x40 comes from 9 of 20 seeds and is caused by accepted wrong matches. Without them it is
+  95%. Heading variance no longer grows as it did at the first gate.
+- The new rule has a cost. Seed 1109 at x10 ends at 35.3 m, against 10.9 m with the plain rule, because
+  it skips two updates that started the recovery.
 
 **Next, as the rules say:** a filter that holds several hypotheses (F2), before any other Phase 2 idea.
 Seeds 1100-1119 are now studied seeds and cannot confirm it.

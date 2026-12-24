@@ -7,7 +7,7 @@ Comparisons in which both sides are ``inf`` count as "no difference": neither me
 from __future__ import annotations
 
 import numpy as np
-from scipy.stats import beta
+from scipy.stats import beta, binom
 
 RESAMPLES = 10_000
 
@@ -97,12 +97,23 @@ def paired_bootstrap(
     return float(f(_medians(a), _medians(b))), low, high
 
 
-def paired_difference(
-    a, b, level: float = 0.95, seed: int = 0, resamples: int = RESAMPLES
-) -> tuple[float, float, float]:
+def exact_median_interval(values, level: float = 0.95) -> tuple[float, float]:
+    """Order-statistic interval for a median: at least ``level`` coverage for any distribution.
+
+    For 20 values it runs from the 6th to the 15th. Below 6 values no such interval exists at 95%,
+    and the answer is the whole line. A bootstrap of the median is slightly too narrow at n = 20.
+    """
+    x = np.sort(_checked(values))
+    n, tail = len(x), (1 - level) / 2
+    j = int(np.sum(binom.cdf(np.arange(n // 2 + 1), n, 0.5) <= tail))
+    return (float(x[j - 1]), float(x[n - j])) if j else (-np.inf, np.inf)
+
+
+def paired_difference(a, b, level: float = 0.95) -> tuple[float, float, float]:
     """Median over seeds of ``a - b`` on the same seed: (value, low, high).
 
-    This is not the difference of the medians: it says what changes on a typical seed.
+    This is not the difference of the medians: it says what changes on a typical seed. The interval
+    is exact, not a bootstrap.
     """
     a, b = _checked(a), _checked(b)
     if len(a) != len(b):
@@ -113,8 +124,7 @@ def paired_difference(
         with np.errstate(invalid="ignore"):
             return np.nan_to_num(_medians(x), nan=0.0, posinf=np.inf, neginf=-np.inf)
 
-    low, high = _interval(middle(d[_resample(len(d), seed, resamples)]), level)
-    return float(middle(d)), low, high
+    return float(middle(d)), *exact_median_interval(d, level)
 
 
 def rate_interval(count: int, total: int, level: float = 0.95) -> tuple[float, float]:

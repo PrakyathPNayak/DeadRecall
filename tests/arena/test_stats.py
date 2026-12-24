@@ -34,9 +34,9 @@ def test_paired_bootstrap_uses_the_pairing():
 def test_paired_difference_is_the_median_of_the_differences():
     a, b = [1.0, 5.0, 9.0], [2.0, 9.0, 3.0]  # differences -1, -4, 6; medians 5 and 3
     value, low, high = stats.paired_difference(a, b)
-    assert (value, low, high) == (-1, -4, 6)
+    assert (value, low, high) == (-1, -INF, INF)  # three seeds bound nothing at 95%
     assert stats.paired_bootstrap(a, b)[0] == 2
-    assert stats.paired_difference([INF, INF], [1.0, INF]) == (INF, 0, INF)
+    assert stats.paired_difference([INF, INF], [1.0, INF]) == (INF, -INF, INF)  # n is too small
     assert stats.paired_difference([INF, 1.0], [1.0, INF])[0] == 0  # each side failed once
 
 
@@ -73,3 +73,12 @@ def test_rate_interval_of_no_failures_is_not_zero_wide():
 def test_length_mismatch():
     with pytest.raises(ValueError):
         stats.paired_bootstrap([1.0], [1.0, 2.0])
+
+
+def test_exact_median_interval():
+    x = np.random.default_rng(0).permutation(np.arange(1.0, 21.0))
+    assert stats.exact_median_interval(x) == (6.0, 15.0)
+    assert stats.exact_median_interval([1.0] * 5) == (-INF, INF)
+    draws = np.random.default_rng(1).exponential(size=(4000, 20))
+    low, high = np.array([stats.exact_median_interval(d) for d in draws]).T
+    assert np.mean((low <= np.log(2)) & (np.log(2) <= high)) > 0.95
