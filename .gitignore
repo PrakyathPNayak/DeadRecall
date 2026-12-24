@@ -3,8 +3,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
-runs/
-data/
+/runs/
+/data/
 *.npz
 *.tar.gz
 .env

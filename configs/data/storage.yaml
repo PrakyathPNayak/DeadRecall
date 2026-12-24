@@ -1,0 +1,6 @@
+# Large data lives outside the repo, at one absolute path.
+root: /home/prakyathpnayak/Documents/programming/RL/deadRecall-data
+# The spec allows 60 GB, but only 44 GB was free on 2026-12-24 (disk 90% full).
+budget_gb: 20
+# Lidar archives (13-15 GB each) are streamed: compute descriptors, keep those, discard the rest.
+keep_raw_lidar: false
