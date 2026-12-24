@@ -1,6 +1,7 @@
-"""Development runs of fusion F2 on stored gate worlds. Exploratory: not a gate row.
+r"""Development runs of fusion F2 on stored gate worlds. Exploratory: not a gate row.
 
-    uv run python experiments/develop_f2.py run <gate run dir> <out.jsonl> <variant> <first> <last> [conditions]
+    uv run python experiments/develop_f2.py run <gate run dir> <out.jsonl> <variant> \
+        <first seed> <last seed> [conditions]
     uv run python experiments/develop_f2.py report <out.jsonl> [<out.jsonl> ...]
 
 ``run`` replays the online mixture of a finished gate run with another fusion rule: same worlds,
@@ -120,8 +121,9 @@ def dead_reckoning(root, condition, seed):
     raise KeyError((condition, seed))
 
 
-def run(root, out, variant, first, last, conditions=",".join(CONDITIONS)):
+def run(root, out, variant, first, last, conditions=None):
     seeds = range(int(first), int(last) + 1)
+    chosen = conditions.split(",") if conditions else CONDITIONS
     if not set(seeds) <= ALLOWED:
         raise SystemExit("only seeds 1000-1019 and 1100-1119 may be used for development")
 
@@ -130,7 +132,7 @@ def run(root, out, variant, first, last, conditions=",".join(CONDITIONS)):
 
     commit = git("rev-parse", "--short", "HEAD")
     commit += "-dirty" if git("status", "--porcelain") else ""
-    jobs = [(root, c, variant, s, commit) for s in seeds for c in conditions.split(",")[::-1]]
+    jobs = [(root, c, variant, s, commit) for s in seeds for c in chosen[::-1]]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     with Pool(2) as pool, open(out, "a") as f:
         for row in pool.imap_unordered(one, jobs, 1):
