@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.stats import chi2
 
 from deadrecall.contracts import wrap_angle
@@ -85,13 +86,10 @@ def nees(est: np.ndarray, covs: np.ndarray, truth: np.ndarray, dim: int = 3) -> 
     e[:, 2] = wrap_angle(e[:, 2])
     e, covs = e[:, :dim], np.asarray(covs, float)[:, :dim, :dim]
     out = np.full(len(e), np.inf)
-    for i in range(len(e)):
-        try:
-            z = np.linalg.solve(np.linalg.cholesky(covs[i]), e[i])
-        except np.linalg.LinAlgError:
-            continue
-        value = float(z @ z)
-        out[i] = value if np.isfinite(value) else np.inf
+    sound = np.linalg.eigvalsh(covs)[:, 0] > 0
+    z = np.linalg.solve(covs[sound], e[sound, :, None])[..., 0]
+    out[sound] = np.sum(z * e[sound], axis=1)
+    out[~(out >= 0)] = np.inf  # rounding in a covariance that is all but singular
     return out
 
 
@@ -164,18 +162,19 @@ def recall_counts(
     non-novel entry was written within ``radius`` of it.
     """
     order = np.argsort(entry_ids)
-    ids = np.asarray(entry_ids)[order]
-    xy, t = np.asarray(entry_xy, float)[order], np.asarray(entry_t, float)[order]
-    usable = ~np.asarray(entry_novel, bool)[order]
+    ids, xy = np.asarray(entry_ids)[order], np.asarray(entry_xy, float)[order].reshape(-1, 2)
     counts = {"answerable": 0, **{f"hit@{k}": 0 for k in ks}}
+    usable = ~np.asarray(entry_novel, bool)
+    if not usable.any():
+        return counts
+    t = np.asarray(entry_t, float)[usable]
+    near = cKDTree(np.asarray(entry_xy, float)[usable]).query_ball_point(query_xy, radius)
     for q, found in enumerate(retrieved):
-        if query_novel[q] or len(ids) == 0:
-            continue
-        near = np.hypot(*(xy - query_xy[q]).T) <= radius
-        if not (near & usable & (t <= query_t[q] - exclude_recent)).any():
+        rows = lookup(ids, np.asarray(found, int))
+        if query_novel[q] or not near[q] or t[near[q]].min() > query_t[q] - exclude_recent:
             continue
         counts["answerable"] += 1
-        good = near[lookup(ids, np.asarray(found, int))]
+        good = np.hypot(*(xy[rows] - query_xy[q]).T) <= radius
         for k in ks:
             counts[f"hit@{k}"] += int(good[:k].any())
     return counts
