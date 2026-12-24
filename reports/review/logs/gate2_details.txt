@@ -1,0 +1,33 @@
+commit 35f7697, src clean: yes
+1. mixture minus dead reckoning, exact interval
+   alias01_novel00: [-5.83, -3.55], 18 of 20 below zero
+   alias04_novel10: [-5.68, -3.29], 17 of 20 below zero
+   alias10_novel10: [-4.70, +0.34], 14 of 20 below zero
+   alias40_novel30: [-3.97, +3.10], 10 of 20 below zero
+2. x10, seed 1109: dead_reckoning 15.0 m 82%, mean 84.5 m 7%, mixture_null 35.3 m 27%, mixture_null_plain 10.9 m 91%, mixture_null_uncorrected 13.4 m 25%, top1 79.3 m 7%, top1_gated 10.2 m 65%
+3. x10, seed 1109, from 625 s: error m | accepted with null above, below one half, in the 5 s before
+   mixture_null_plain: 625: 16.7 | 0, 0; 630: 16.7 | 0, 0; 635: 11.9 | 2, 0; 640: 0.2 | 0, 5; 645: 0.6 | 0, 8; 650: 0.1 | 0, 3; 655: 0.4 | 0, 8; 660: 0.3 | 2, 7; 665: 0.6 | 0, 8
+   mixture_null: 625: 16.7 | 0, 0; 630: 16.7 | 0, 0; 635: 16.6 | 0, 0; 640: 16.6 | 0, 0; 645: 16.5 | 0, 0; 650: 16.6 | 0, 0; 655: 16.7 | 0, 0; 660: 16.7 | 0, 0; 665: 16.8 | 0, 0
+4. x40 mixture_null, accepted updates led by a right/wrong place
+   1103 coverage  81%: lap 1   0/  3, laps 2-3   8/ 11; error at the end of lap 1  12.8 m, dead reckoning  10.3 m
+   1104 coverage  33%: lap 1   0/  2, laps 2-3  11/ 60; error at the end of lap 1   9.3 m, dead reckoning   5.0 m
+   1109 coverage  53%: lap 1   0/  0, laps 2-3   2/ 12; error at the end of lap 1  16.7 m, dead reckoning  16.7 m
+   1112 coverage  67%: lap 1   0/  7, laps 2-3 144/ 35; error at the end of lap 1   5.4 m, dead reckoning   8.8 m
+   1114 coverage  70%: lap 1   0/  0, laps 2-3  96/ 36; error at the end of lap 1   7.8 m, dead reckoning   7.8 m
+   1116 coverage  33%: lap 1   0/  2, laps 2-3   6/ 51; error at the end of lap 1  11.8 m, dead reckoning  10.5 m
+   1117 coverage  46%: lap 1   0/  1, laps 2-3   1/ 12; error at the end of lap 1   5.4 m, dead reckoning   6.5 m
+   1118 coverage  73%: lap 1   0/  0, laps 2-3   2/ 17; error at the end of lap 1  11.2 m, dead reckoning  11.2 m
+   1119 coverage  81%: lap 1   0/  4, laps 2-3 145/ 23; error at the end of lap 1  14.6 m, dead reckoning  11.8 m
+   under 85%, together: lap 1 0/19, laps 2-3 415/257
+   1100 coverage  92%: lap 1   0/  1, laps 2-3 143/ 38; error at the end of lap 1   5.8 m, dead reckoning   7.2 m
+   1101 coverage 100%: lap 1   0/  0, laps 2-3 115/ 43; error at the end of lap 1   3.6 m, dead reckoning   3.6 m
+   1102 coverage  95%: lap 1   0/  1, laps 2-3  87/ 42; error at the end of lap 1   6.0 m, dead reckoning   6.0 m
+   1105 coverage  98%: lap 1   0/  0, laps 2-3 150/ 36; error at the end of lap 1   1.5 m, dead reckoning   1.5 m
+   1106 coverage 100%: lap 1   0/  1, laps 2-3 160/ 27; error at the end of lap 1   5.2 m, dead reckoning   2.9 m
+   1107 coverage  95%: lap 1   0/  0, laps 2-3 134/ 38; error at the end of lap 1   2.6 m, dead reckoning   2.6 m
+   1108 coverage 100%: lap 1   0/  1, laps 2-3 145/ 22; error at the end of lap 1   3.5 m, dead reckoning   3.5 m
+   1110 coverage  96%: lap 1   0/  1, laps 2-3 130/ 32; error at the end of lap 1   6.8 m, dead reckoning   6.0 m
+   1111 coverage  94%: lap 1   0/  2, laps 2-3 169/ 56; error at the end of lap 1   3.4 m, dead reckoning   4.5 m
+   1113 coverage 100%: lap 1   0/  0, laps 2-3 142/ 30; error at the end of lap 1   4.7 m, dead reckoning   4.7 m
+   1115 coverage 100%: lap 1   0/  0, laps 2-3 155/ 25; error at the end of lap 1   3.0 m, dead reckoning   3.0 m
+   over 85%, together: lap 1 0/7, laps 2-3 1530/389

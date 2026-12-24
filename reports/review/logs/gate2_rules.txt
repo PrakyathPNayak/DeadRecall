@@ -1,0 +1,37 @@
+commit 35f7697, src clean: yes
+online: 560 runs in 28 cells, 0 differ from the settings sheet
+prior_map: 480 runs in 24 cells, 0 differ from the settings sheet
+
+alias01_novel00
+  mixture minus dead reckoning -4.54 [-5.79, -3.75]; fails 2/20, gated 6/20; coverage mean 96.0%, median 100%, worst 60% (1112); accepted, mean 31.8%, median 31.6%
+  gated minus dead reckoning   -3.60 [-5.86, -0.29]
+  ungated minus dead reckoning mean +64.4 [+61.8, +66.3], top1 +54.5 [+53.6, +56.4]
+  surveyed map, mixture        -9.06 [-10.80, -7.88], fails 0/20
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 7 holds
+
+alias04_novel10
+  mixture minus dead reckoning -4.70 [-5.37, -3.46]; fails 3/20, gated 5/20; coverage mean 95.8%, median 100%, worst 61% (1112); accepted, mean 17.2%, median 17.2%
+  gated minus dead reckoning   -4.36 [-5.06, -1.16]
+  ungated minus dead reckoning mean +74.2 [+71.8, +76.8], top1 +68.2 [+67.2, +71.4]
+  surveyed map, mixture        -9.05 [-10.79, -7.86], fails 0/20
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds
+
+alias10_novel10
+  mixture minus dead reckoning -3.51 [-4.67, -0.37]; fails 6/20, gated 9/20; coverage mean 87.3%, median 97%, worst 27% (1109); accepted, mean 13.5%, median 14.3%
+  gated minus dead reckoning   -0.69 [-2.97, +3.30]
+  ungated minus dead reckoning mean +79.7 [+76.1, +82.8], top1 +69.8 [+65.9, +72.0]
+  surveyed map, mixture        -9.00 [-10.75, -7.82], fails 0/20
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds
+
+alias40_novel30
+  mixture minus dead reckoning -0.79 [-3.81, +2.67]; fails 10/20, gated 16/20; coverage mean 80.3%, median 93%, worst 33% (1116); accepted, mean 3.5%, median 4.4%
+  gated minus dead reckoning   +3.84 [+1.64, +8.02]
+  ungated minus dead reckoning mean +77.9 [+75.3, +82.1], top1 +70.3 [+68.4, +70.7]
+  surveyed map, mixture        -8.68 [-10.48, -7.58], fails 0/20
+  rule 2 holds, rule 3 holds, rule 4 FAILS, rule 5 holds, rule 7 holds
+
+rule 1: holds, rule 2: holds, rule 3: holds, rule 4: FAILS, rule 5: holds, rule 7: holds
+alias01_novel00: median +0.00 [-0.00, +0.00] m; better on 0, worse on 0 of 20 seeds; largest loss +0.0 m
+alias04_novel10: median +0.02 [-0.01, +0.07] m; better on 6, worse on 11 of 20 seeds; largest loss +1.8 m
+alias10_novel10: median -0.57 [-6.14, -0.19] m; better on 18, worse on 2 of 20 seeds; largest loss +24.4 m
+alias40_novel30: median -57.49 [-86.58, -28.71] m; better on 19, worse on 1 of 20 seeds; largest loss +0.2 m

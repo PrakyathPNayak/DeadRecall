@@ -16,6 +16,10 @@ Shared with src/: only the fitted appearance ratio. Variants:
   sure       a step is used only if null has less than half the responsibility
   sure_pump  sure and no_pump together
   thin       only every 4th observation may correct, about one per 2 m place; all are still stored
+  sure_oracle, sure_step    the second gate's F1 with oracle, and its one-step check
+  sure_true  the second gate's F1, but an update led by a wrong candidate is skipped, by truth
+  gated      top-1 with the gate (D0 and F0); gated_step is its one-step check
+  gated_true the same, skipping the update when the best candidate is wrong, by truth
   none       fixes treated as independent; none_sure is the same with sure
 """
 import json
@@ -56,6 +60,11 @@ def move(x, P, t, v, w, dt, q):
     return np.array([x[0], x[1], wrap(x[2])]), (P + P.T) / 2
 
 
+def softmean(lr, pos):
+    w = np.exp(lr - lr.max())
+    return w @ pos / w.sum()
+
+
 def intersect(x, P, z, R):
     """Fused estimate with the weight that minimises log det, by a numerical search."""
     if np.trace(P[:2, :2] @ np.linalg.inv(R)) <= 3:
@@ -83,7 +92,7 @@ def world(d, condition, seed):
 
 def run(job):
     root, condition, variant, seed = job
-    d = Path(root) / condition / "mixture_null" / f"seed_{seed}"
+    d = Path(root) / condition / ("top1_gated" if "gated" in variant else "mixture_null") / f"seed_{seed}"
     with np.load(Path(root) / "calibration" / f"{condition}.npz") as f:
         model = build("appearance", "kde_ratio").fit(f["same"], f["different"])
     log, true, meta = world(d, condition, seed)
@@ -94,7 +103,7 @@ def run(job):
     when = log["t"][idx]
     x, P, done = np.zeros(3), 1e-9 * np.eye(3), 0
     X, C = np.zeros((n, 3)), np.zeros((n, 3, 3))
-    if variant == "step":
+    if "step" in variant:
         saved = [json.loads(s) for s in (d / "telemetry.jsonl").open()]
         one = np.zeros((n, 3))
     pump = 0.0  # heading variance that updates really added, after any change the variant makes
@@ -106,9 +115,17 @@ def run(job):
         if m:
             sim = look[:m] @ look[i]
             top = np.lexsort((np.arange(m), -sim))[:10]
-            if variant == "oracle":
+            if "oracle" in variant:
                 top = top[np.hypot(*(true[top, :2] - true[i, :2]).T) <= 3]
-        if m and len(top) and not (variant == "thin" and i % 4) and variant != "odometry":
+        if "gated" in variant:
+            if m and not (variant == "gated_true" and np.hypot(*(true[top[0], :2] - true[i, :2])) > 3):
+                z, R = X[top[0], :2], C[top[0]][:2, :2] + PLACE * np.eye(2)
+                e = z - x[:2]
+                out = intersect(x, P, z, R) if e @ np.linalg.solve(P[:2, :2] + R, e) <= GATE else None
+                if out:
+                    x, P = x + out[0], (out[1] + out[1].T) / 2
+                    x[2] = wrap(x[2])
+        elif m and len(top) and not (variant == "thin" and i % 4) and variant != "odometry":
             cos = np.clip(look[top].astype(float) @ look[i].astype(float), -1, 1)
             lr = model.log_ratio(cos)
             pos, cov = X[top, :2], C[top][:, :2, :2] + PLACE * np.eye(2)
@@ -133,6 +150,10 @@ def run(job):
                     parts.append((known * np.exp(lr[g[0]] - far / 2) / (TWO_PI * np.sqrt(np.linalg.det(S))), z, R))
             total = null + sum(p[0] for p in parts)
             use = parts and not (("sure" in variant) and null / total > 0.5)
+            if use and variant == "sure_true":
+                b, z, _ = max(parts, key=lambda a: a[0])
+                lead = next(g[0] for g in groups if np.allclose(z, softmean(lr[g], pos[g])))
+                use = np.hypot(*(true[top[lead], :2] - true[i, :2])) <= 3
             if use:
                 mean, second, first = np.zeros(3), null / total * P, []
                 for b, z, R in parts:
@@ -161,7 +182,7 @@ def run(job):
                 x[2] = wrap(x[2])
         if variant == "nudge" and i == 0:
             x = x + np.array([1e-9, 0, 0])
-        if variant == "step":
+        if "step" in variant:
             a, b = np.array(saved[i]["estimate"]), np.array(saved[i]["cov"])
             one[i] = np.hypot(*(x - a)[:2]), abs(wrap(x[2] - a[2])), np.abs(P - b).max() / np.abs(b).max()
             x, P = a, b
@@ -172,7 +193,7 @@ def run(job):
     nees = np.einsum("ia,ia->i", e, np.linalg.solve(C, e[..., None])[..., 0])
     out = dict(seed=seed, rms=float(np.sqrt(np.mean(err**2))), pump=float(pump), cover=float(np.mean(nees[10:] <= 7.814727903251179)), sd=float(np.sqrt(C[-1][2, 2])),
                sd_pos=float(np.median(np.sqrt(np.trace(C[:, :2, :2], axis1=1, axis2=2)))))
-    if variant == "step":
+    if "step" in variant:
         out["one"] = one.max(0).tolist()
     if variant in ("same", "nudge") and seed < 2000:
         logged = np.array([json.loads(s)["estimate"] for s in (d / "telemetry.jsonl").open()])
@@ -196,7 +217,10 @@ if __name__ == "__main__":
         print(f"  {v:10s} median {np.median(x):6.1f}  worst {x.max():6.1f}  worse than dead reckoning {np.mean([o['rms'] > base[o['seed']] for o in r]):4.0%}"
               f" | heading sd at the end, median {np.median([o['sd'] for o in r]):6.2f} rad | heading variance added by updates, median {np.median([o['pump'] for o in r]):+7.3f}"
               f" | inside the 95% region, mean {np.mean([o['cover'] for o in r]):4.0%} | position sd {np.median([o['sd_pos'] for o in r]):6.1f} m")
-        if v == "step":
+        if os.environ.get("BY_SEED"):
+            print("     coverage by seed: " + " ".join(f"{o['seed'] % 1000}:{o['cover']:.0%}" for o in r))
+            print("     rms by seed:      " + " ".join(f"{o['seed'] % 1000}:{o['rms']:.1f}" for o in r))
+        if "step" in v:
             print("     largest one-step difference over all steps and seeds: position %.1e m, heading %.1e rad, covariance %.1e relative"
                   % tuple(np.max([o["one"] for o in r], axis=0)))
         if v in ("same", "nudge") and start < 2000:
