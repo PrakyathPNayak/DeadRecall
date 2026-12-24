@@ -105,41 +105,43 @@ def runs():
     return odometry(SEEDS)
 
 
-def consistency(runs, start, stop):
-    """Mean NEES over seeds, with the exact covariance and with the one from wheel_gyro."""
+# Start, then lengths, in samples of 0.1 m: whole runs, and windows that start mid-run with P = 0.
+STRETCHES = {
+    0: (944, 3000, 6293, 12000, 17000, 18879),
+    944: (100, 500, 1000, 3000),
+    7551: (100, 500, 1000, 3000),
+    15103: (100, 500, 1000, 3000),
+}
+
+
+@pytest.mark.parametrize("start", STRETCHES)
+def test_noise_matches_the_predicted_covariance(runs, start):
     log, path, v, omega = runs
+    lengths = np.array(STRETCHES[start])
     first = np.zeros(3) if start == 0 else path[start - 1]
-    n = v.shape[1]
+    n, stop = v.shape[1], start + lengths.max()
     means, covs = model().propagate(
         np.tile(first, (n, 1)), np.zeros((n, 3, 3)),
-        log.t[start:stop], v[start:stop], omega[start:stop], log.dt,
+        log.t[start:stop], v[start:stop], omega[start:stop], log.dt, lengths - 1,
     )
-    error = means[0] - path[stop - 1]
-    exact = exact_covariance(path, log.t, log.dt, NOMINAL, start, stop)
-    return nees(error, exact).mean(), nees(error, covs[0]).mean()
-
-
-# (start, length) in samples of 0.1 m: whole runs, then windows that start mid-run with P = 0.
-FULL = [(0, 944), (0, 3000), (0, 6293), (0, 12000), (0, 17000), (0, 18879)]
-WINDOWS = [(s, n) for s in (944, 7551, 15103) for n in (100, 500, 1000, 3000)]
-
-
-@pytest.mark.parametrize(("start", "length"), FULL + WINDOWS)
-def test_noise_matches_the_predicted_covariance(runs, start, length):
-    exact, approx = consistency(runs, start, start + length)
-    print(f"start {start / 10:6.0f} m, length {length / 10:6.1f} m: "
-          f"NEES exact {exact:.2f}, wheel_gyro {approx:.2f} (ideal 3)")
-    # The mean of 300 chi-square(3) values has standard deviation sqrt(6 / 300) = 0.14.
-    assert abs(exact - 3) < 0.57  # the simulator injects what it claims, to 4 sigma
-    assert 1.8 < approx < 4.0  # the 3D approximation: loose by design, see the module docstring
+    for i, length in enumerate(lengths):
+        end = start + length
+        error = means[i] - path[end - 1]
+        exact = nees(error, exact_covariance(path, log.t, log.dt, NOMINAL, start, end)).mean()
+        approx = nees(error, covs[i]).mean()
+        print(f"start {start / 10:.0f} m, length {length / 10:.0f} m: "
+              f"NEES exact {exact:.2f}, wheel_gyro {approx:.2f} (ideal 3)")
+        # The mean of 300 chi-square(3) values has standard deviation sqrt(6 / 300) = 0.14.
+        assert abs(exact - 3) < 0.57  # the simulator injects what it claims, to 4 sigma
+        assert 1.8 < approx < 4.0  # the 3D approximation: see the docstring of proprio.py
 
 
 @pytest.mark.parametrize("source", ["sigma_v", "sigma_omega", "sigma_bias", "sigma_scale"])
 def test_each_noise_source_alone_has_the_predicted_variance(source):
     """The sources are mixed above, where gyro white noise could hide an error in the others."""
     nominal = {k: (x if k == source else 0.0) for k, x in NOMINAL.items()}
-    log, path, v, omega = odometry(SEEDS, **nominal)
-    stops = np.array([1500, 12000, 17000])  # near a lobe tip, and later; no closed lap
+    log, path, v, omega = odometry(SEEDS, laps=1, **nominal)
+    stops = np.array([1500, 4700, 6200])  # near each lobe tip, then almost a closed lap
     n = v.shape[1]
     means, covs = build("proprio", {"name": "wheel_gyro", "nominal": nominal}).propagate(
         np.zeros((n, 3)), np.zeros((n, 3, 3)), log.t, v, omega, log.dt, stops - 1

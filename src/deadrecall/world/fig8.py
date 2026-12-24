@@ -46,6 +46,7 @@ The log carries no seed, no per-seed draw and no world parameter except the data
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -58,6 +59,7 @@ _STREAMS = (
 )
 
 
+@lru_cache(maxsize=4)
 def _figure_eight(size: float, n: int = 40001):
     """One lap from the crossing: arc length, position (n, 2) and unwrapped heading."""
     u = np.linspace(0.5 * np.pi, 2.5 * np.pi, n)
