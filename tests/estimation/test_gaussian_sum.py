@@ -140,7 +140,7 @@ def test_merging_keeps_the_heavier_pose_and_the_total_weight():
     cov = np.tile(np.diag([1.0, 1.0, 0.01]), (3, 1, 1))
     f = f2()
     near = np.array([[0.0, 0, np.pi - 0.01], [0.3, 0, -np.pi + 0.01], [8.0, 0, 0]])
-    m, p, w, lost = f._reduce(near, cov, np.array([0.5, 0.3, 0.2]))
+    m, p, w, lost, _ = f._reduce(near, cov, np.array([0.5, 0.3, 0.2]))
     np.testing.assert_allclose(w, [0.8, 0.2])
     np.testing.assert_array_equal(m[0], near[0])
     assert p[0, 0, 0] == pytest.approx(1 + 0.3 / 0.8 * 0.3**2)
@@ -155,10 +155,11 @@ def test_pruning_and_the_cap_report_what_they_discard():
     means = np.column_stack([np.arange(5) * 50.0, np.zeros(5), np.zeros(5)])
     covs = np.tile(np.eye(3), (5, 1, 1))
     weights = np.array([1, 4, 2, 0, 3]) / 10
-    m, _, w, lost = f2(max_branches=2, prune=0.0)._reduce(means, covs, weights)
+    m, _, w, lost, capped = f2(max_branches=2, prune=0.15)._reduce(means, covs, weights)
     np.testing.assert_allclose(m[:, 0], [50, 200])
     np.testing.assert_allclose(w, [4 / 7, 3 / 7])
-    assert lost == pytest.approx(0.3)
+    assert lost == pytest.approx(0.3)  # 0.1 by prune, 0.2 by the cap
+    assert capped == pytest.approx(0.2)
 
 
 @pytest.mark.parametrize("dim", [2, 3])

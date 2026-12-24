@@ -27,7 +27,8 @@ equal covariances. The weight of a branch plays no part in that test. The heavie
 pose, and its covariance takes in the lighter one's as a second moment about that pose.
 
 Branches lighter than ``prune`` are dropped, then the lightest beyond ``max_branches``. That is
-probability thrown away, and ``info["discarded"]`` reports it.
+probability thrown away. ``info["discarded"]`` reports the total of a step and ``info["capped"]``
+the part that is due to ``max_branches``.
 
 ``responsibilities`` and ``null_weight`` say what this one look shows, averaged over the prior
 branches by weight. They are not reduced by ``look_length``. ``accepted`` means that the posterior
@@ -109,7 +110,8 @@ class GaussianSum(_Ekf):
         nothing = FusionResult(
             prior,
             responsibilities=_per_candidate(np.zeros(h), context),
-            info={"branches": b, "heaviest": float(w.max()), "moved": False, "discarded": 0.0},
+            info={"branches": b, "heaviest": float(w.max()), "moved": False, "discarded": 0.0,
+                  "capped": 0.0},
         )
         used = np.flatnonzero(measurement.weights > 0)
         if len(used) == 0:
@@ -147,9 +149,9 @@ class GaussianSum(_Ekf):
         weights = np.concatenate([stay, born[i, j][~same]])
         means = np.concatenate([prior.means, means[~same]])
         covs = np.concatenate([prior.covs, covs[~same]])
-        means, covs, weights, dropped = self._reduce(means, covs, weights)
+        means, covs, weights, dropped, capped = self._reduce(means, covs, weights)
 
-        info = {"branches": len(weights), "discarded": lost + dropped}
+        info = {"branches": len(weights), "discarded": lost + dropped, "capped": capped}
         old = prior.means[prior.best]
         new = means[np.argmax(weights)]
         if len(weights) == b and np.array_equal(means, prior.means) and np.allclose(
@@ -215,8 +217,10 @@ class GaussianSum(_Ekf):
             kept_p.append(cov)
             kept_w.append(weight)
         w = np.array(kept_w)
-        order = np.argsort(-w, kind="stable")[: self.max_branches]
+        order = np.argsort(-w, kind="stable")
         order = order[(w[order] >= self.prune) | (np.arange(len(order)) == 0)]
+        capped = float(w[order[self.max_branches :]].sum())
+        order = order[: self.max_branches]
         kept = w[order].sum()
         return (np.array(kept_m)[order], np.array(kept_p)[order], w[order] / kept,
-                float(w.sum() - kept))
+                float(w.sum() - kept), capped)

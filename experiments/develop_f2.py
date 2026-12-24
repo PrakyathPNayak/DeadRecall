@@ -1,11 +1,12 @@
 """Development runs of fusion F2 on stored gate worlds. Exploratory: not a gate row.
 
-    uv run python experiments/develop_f2.py run <gate run dir> <out.jsonl> <variant> [first last]
+    uv run python experiments/develop_f2.py run <gate run dir> <out.jsonl> <variant> <first> <last> [conditions]
     uv run python experiments/develop_f2.py report <out.jsonl> [<out.jsonl> ...]
 
 ``run`` replays the online mixture of a finished gate run with another fusion rule: same worlds,
 calibration, memory and decoder. Seeds may only come from ``tuning`` (1000-1019) and ``gate2``
 (1100-1119); anything else is refused. Truth is used after a run has finished, to score it.
+``conditions`` is a comma-separated list, by default all four.
 
 Besides error and coverage, each row says how often a wrong pose went into memory, by lap:
   wrong_branch  another branch was more than 3 m closer to the truth than the one that was written
@@ -38,6 +39,9 @@ VARIANTS = {
     "f1": {"name": "F1", "max_null": 0.5, **BASE},
     "f2": {"name": "F2", **BASE},
     "f2_every_look": {"name": "F2", "look_length": 0.0, **BASE},  # ablation: trap 1 ignored
+    "f2_look_1.5": {"name": "F2", "look_length": 1.5, **BASE},  # sensitivity: half and double
+    "f2_look_6": {"name": "F2", "look_length": 6.0, **BASE},
+    "f2_wide": {"name": "F2", "prune": 1e-6, "max_branches": 200, **BASE},  # discards matter?
 }
 
 
@@ -96,6 +100,9 @@ def one(job):
         branches=float(np.mean([i.get("branches", 1) for i in info])),
         heaviest=float(np.mean([i.get("heaviest", 1.0) for i in info])),
         discarded=float(np.mean([i.get("discarded", 0.0) for i in info])),
+        discarded_total=float(np.sum([i.get("discarded", 0.0) for i in info])),
+        capped_total=float(np.sum([i.get("capped", 0.0) for i in info])),
+        reported_sd=float(np.median(np.sqrt(covs[:, 0, 0] + covs[:, 1, 1]))),
         discarded_worst=float(np.max([i.get("discarded", 0.0) for i in info])),
         wrong_branch=laps(wrong), silent=laps(nees2 > chi2.ppf(0.99, 2)), seconds=seconds,
     )
@@ -113,7 +120,7 @@ def dead_reckoning(root, condition, seed):
     raise KeyError((condition, seed))
 
 
-def run(root, out, variant, first, last):
+def run(root, out, variant, first, last, conditions=",".join(CONDITIONS)):
     seeds = range(int(first), int(last) + 1)
     if not set(seeds) <= ALLOWED:
         raise SystemExit("only seeds 1000-1019 and 1100-1119 may be used for development")
@@ -123,7 +130,7 @@ def run(root, out, variant, first, last):
 
     commit = git("rev-parse", "--short", "HEAD")
     commit += "-dirty" if git("status", "--porcelain") else ""
-    jobs = [(root, c, variant, s, commit) for s in seeds for c in reversed(CONDITIONS)]
+    jobs = [(root, c, variant, s, commit) for s in seeds for c in conditions.split(",")[::-1]]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     with Pool(2) as pool, open(out, "a") as f:
         for row in pool.imap_unordered(one, jobs, 1):
@@ -144,6 +151,8 @@ def report(*files):
             def mean(k, r=r):
                 return np.round(np.mean([x[k] for x in r], axis=0), 3)
 
+            extra = {k: np.round(np.median([x[k] for x in r]), 3) for k in
+                     ("discarded_total", "capped_total", "reported_sd") if k in r[0]}
             print(f"{c[:7]} {v:14} n {len(r)} median {np.median(e):5.1f} worst {e.max():5.1f} "
                   f"({r[int(e.argmax())]['seed']}) DR {np.median(dr):4.1f} "
                   f"paired {np.median(e - dr):5.1f} fail {(e > dr).sum():2d}/{len(r)} "
@@ -152,12 +161,13 @@ def report(*files):
                   f"top {mean('heaviest'):.2f} lost {mean('discarded'):.4f} "
                   f"wrong {mean('wrong_branch')} silent {mean('silent')} "
                   f"laps {np.round(np.median([x['laps'] for x in r], axis=0), 1)} "
-                  f"s {np.median([x['seconds'] for x in r]):.0f}")
+                  f"s {np.median([x['seconds'] for x in r]):.0f} "
+                  f"{extra}")
 
 
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
     if command == "run":
-        run(*(args if len(args) == 5 else sys.exit(__doc__)))
+        run(*(args if len(args) in (5, 6) else sys.exit(__doc__)))
     else:
         report(*args)
