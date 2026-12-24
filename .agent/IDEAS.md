@@ -9,9 +9,9 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | K0 | Appearance only | 1 | built |  |
 | K1 | Classic sinusoidal, map-normalised | 2 | built | Fails under drift and map growth, as expected (pilot_b) |
 | K2 | Fixed metric scale | 2 | built | Fails under drift (pilot_b) |
-| K3 | K2 with uncertainty attenuation | 2 | built | Behind K4 and K5 at every drift, untuned (pilot_b) |
-| K4 | K0 search, then position re-rank | 2 | built | Expected-kernel form is the most robust so far (pilot_b) |
-| K5 | Uncertainty gate on position, then K0 search inside it | 2 | built | Best with an honest covariance, worst with an overconfident one (pilot_b) |
+| K3 | K2 with uncertainty attenuation | 2 | built | Beats K4 when look-alikes fill its shortlist (`fig8` x40, up to 20 m), not when the shortlist is 300. Beats K5 on recall@1 on `fig8` (review P1) |
+| K4 | K0 search, then position re-rank | 2 | built | Shortlist size decides it: 50 loses to K3 at x40, 300 does not (review P1) |
+| K5 | Uncertainty gate on position, then K0 search inside it | 2 | built | Cannot order look-alikes inside its gate; fails with an overconfident covariance (pilot_b, review P1) |
 | D0 | Top-1 | 1 | built | |
 | D1 | Weighted mean | 1 | built | |
 | D2 | Phase decoding | 2 | todo | |

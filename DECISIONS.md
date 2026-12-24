@@ -26,6 +26,7 @@ Format: choice, reason, alternatives. Newest last.
 | 20 | 2026-12-25 | D3 `entry`: retrieved entries keep their whole prior mass, shared equally by the distinct places | Bug found by the skeptic (E2): four merged entries kept a quarter of their mass, which favoured null. Fixed with 586 surveyed-map gate runs finished but **unscored and unseen**; that attempt (`3563fbd`) is void and the half is rerun | Mass in proportion to the entry count, which counts repeat visits twice |
 | 21 | 2026-12-25 | D3 `occupancy` keeps its fixed null share | E1: for one isolated place, a bias towards null of up to 0.03 at a ratio of 35 and about 0.11 at 8 (typical at x40). Corrected 2026-12-25 by the skeptic: it is not always towards null, because look-alikes cut from the top k make the retrieved one over-believed (E4). An exact version needs fusion to undo the decoder's odds | Move the null odds into F1 |
 | 22 | 2026-12-25 | Contracts tightened: time starts at 0, `Belief` checks weights and covariances, telemetry refuses NaN, plug-in names cannot clash across modules | Gaps C1-C4, C6 and C7 found by the skeptic | |
+| 23 | 2026-12-25 | For H2, "large drift" means a pose standard deviation of 20 m or more. K4's shortlist is a tuned parameter from {50, 100, 300}, and its cost is reported with its recall | Set before any Phase 2 run. Median dead-reckoning error in `fig8` is about 10 m, so 20 m is twice typical. A fixed shortlist of 50 would decide H2 by itself. The skeptic's Pilot B figures at 20 and 40 m were already known when this was set | Shortlist fixed at 50; large drift at 10 m |
 
 ## Known limits to carry into the report
 
@@ -33,7 +34,7 @@ Format: choice, reason, alternatives. Newest last.
   strong setup are not independent of the ground truth.
 - On toys, `inflate` does not keep the filter consistent, it only delays overconfidence. `ci` stays
   consistent but is conservative and less accurate.
-- `wheel_gyro` is a 3D approximation: mean NEES 2.1 to 3.9 (ideal 3), somewhat overconfident over
-  100 to 300 m. Bias and wheel scale are not in the state.
+- `wheel_gyro` is a 3D approximation: mean NEES 2.0 to 4.9 over all start points (ideal 3), at its worst
+  over 100 to 300 m. With independent position fixes it stays close to consistent. Bias and wheel scale are not in the state.
 - `fig8` places are discrete, so look-alikes are perfectly ambiguous. Real descriptors are not.
 - Tuning seed 1014 is a rare, valid draw (36 m of dead-reckoning error) and will set many worst cases.
