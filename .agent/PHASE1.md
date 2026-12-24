@@ -31,6 +31,25 @@ k = 10, tuning seeds 1000-1019. Report median, p95, worst seed and failure rate 
   `1 / area`; `area` is a parameter, never the true map extent.
 - Pilot A's drift should land near 10 m median for dead reckoning. `drift` scales all noise.
 
+### Settings for the gate, fixed before any gate run (lead, 2026-12-24)
+Extra parameters: D1 `include_spread=True`; D3 `null_prior=0.1`, `merge_radius=3.0`,
+`place_prior="occupancy"|"entry"`, `area=1e4`; F1 `area=1e4`; F0 and F1 `inflation=4.0`.
+Keep `area` equal in D3 and F1, or the null odds are wrong.
+
+| | `prior_map` | `online` |
+|---|---|---|
+| Why | The map is surveyed: independent of the filter, and complete | Written by the filter, incomplete |
+| `correlation`, every method | `none` | `ci` |
+| D1 | `include_spread: false` (as in Pilot A), and `true` as an extra row | same |
+| D3 `place_prior` | `entry`, and `occupancy` as an extra row | `occupancy`, and `entry` as an extra row |
+| Extra rows | | D3+F1 and D0+F0 (0.99) with `none` |
+
+The gate is judged on the main rows. Extra rows are diagnostics and cannot replace them.
+
+Responsibilities have one row per candidate for D0 and D3. A merged place puts its total on its
+leader and 0 on the other members, so association metrics must score the leader's position. With D1
+the array is empty.
+
 ## Simulator requirements
 - `SensorLog` and `GroundTruth` are saved as two files by `world/io.py`:
   `save_log`, `load_log`, `save_truth`, `load_truth`. The log must not leak truth through names,

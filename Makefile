@@ -5,7 +5,7 @@ lint:
 	uv run ruff check src tests experiments
 
 test:
-	uv run pytest -n 4
+	uv run pytest -n 3
 
 demo:
 	uv run python -m deadrecall.arena.demo
