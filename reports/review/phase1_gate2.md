@@ -80,7 +80,20 @@ to return to. That supports trying F2. It does not prove F2 will work.
 
 In both, retrieval still offered the right place on part of lap 2: 34 to 71 of 120 queries a minute for 1109, and 11 to 28 for 1114.
 
-## 4. Not checked
+## 4. Against the lead's reading
+
+I opened `reports/GATE2.md` after committing the above. We agree on every rule and every number. I tested one further claim there, that the F1
+change is confirmed on unseen seeds. **It survives.** New rule minus plain rule, paired by seed (script `gate2_fix.py`):
+
+| x1 | x4 | x10 | x40 |
+|---|---|---|---|
+| 0.0, same on all seeds | +0.02 [-0.01, +0.07] m | -0.6 [-6.1, -0.2] m, better on 18 of 20 | -57 [-87, -29] m, better on 19 of 20 |
+
+**It has a cost the summary omits:** the worst x10 seed, 1109, is one the new rule made worse: 35.3 m
+and 27% coverage, against 10.9 m and 91% with the plain rule (gated top-1: 10.2 m). It skipped the doubtful updates that would have pulled the
+estimate back at the start of lap 2. This is the timidity that `PHASE1.md` lists as a known risk.
+
+## 5. Not checked
 - Whether another threshold, or F2, would pass. I tried neither.
 - NEES, recall and relative-error columns of the published reports.
 - Real data, other path shapes, or another descriptor model.

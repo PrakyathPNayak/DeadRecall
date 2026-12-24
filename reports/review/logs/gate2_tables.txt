@@ -1,4 +1,4 @@
-commit 608020e, src clean: yes
+commit ac0f951, src clean: yes
 phase1b_online: 560 runs; states ['ok']; commits {'467f1a9'}; dirty {False}; attempts {1}; steps {3775}
   one log per condition x seed: True (80 groups, 80 distinct)
   one odometry per seed: True (20 groups, 20 distinct)
@@ -85,56 +85,9 @@ alias40_novel30
   top1_gated                20   2.24    7.3   10.9 (1116)   5% |   -6.46 [  -9.02,   -5.27] |    532/  2031  26.2% |  0.69   0.71 |   2.0   1.7   2.0
   mixture_null              20   0.58    0.8    0.8 (1112)   0% |   -8.68 [ -10.48,   -7.58] |    662/ 13139   5.0% |  0.98   0.98 |   0.6   0.6   0.6
   mixture_null_plain        20   0.63    0.8    0.8 (1100)   0% |   -8.65 [ -10.46,   -7.56] |    697/ 13174   5.3% |  0.98   0.98 |   0.6   0.6   0.6
-28 of 28 cells found. Checked: {'median': 28, 'p95, interpolated': 28, 'worst': 28, 'worst seed': 28, 'failures': 28, 'final drift': 28, 'paired difference': 24, 'coverage, mean': 28, 'coverage, worst seed': 28, 'accepted, mean': 24, 'trusted matches': 20, 'false associations': 20}
+28 of 28 cells found. Checked: {'median': 28, 'p95 as the 19th of 20': 28, 'worst': 28, 'worst seed': 28, 'failures': 28, 'final drift': 28, 'paired difference': 24, 'coverage, mean': 28, 'coverage, worst seed': 28, 'accepted, median': 24, 'trusted matches': 20, 'false associations': 20}
 largest difference between interval ends: 0.05 m
-mismatches beyond rounding: 38 
-   p95, interpolated alias01_novel00 dead_reckoning 15.0 15.459 
-   p95, interpolated alias01_novel00 mean 77.4 77.515 
-   p95, interpolated alias01_novel00 top1 66.5 66.614 
-   p95, interpolated alias01_novel00 top1_gated 18.1 18.345 
-   p95, interpolated alias01_novel00 mixture_null 12.3 12.535 
-   p95, interpolated alias01_novel00 mixture_null_plain 12.3 12.535 
-   p95, interpolated alias01_novel00 mixture_null_uncorrected 14.3 14.387 
-   p95, interpolated alias04_novel10 dead_reckoning 15.0 15.459 
-   p95, interpolated alias04_novel10 mean 91.4 91.499 
-   p95, interpolated alias04_novel10 mixture_null 13.0 13.121 
-   p95, interpolated alias04_novel10 mixture_null_plain 13.1 13.296 
-   p95, interpolated alias04_novel10 mixture_null_uncorrected 16.7 16.976 
-   p95, interpolated alias10_novel10 dead_reckoning 15.0 15.459 
-   p95, interpolated alias10_novel10 mean 97.2 97.511 
-   p95, interpolated alias10_novel10 top1 83.9 84.031 
-   p95, interpolated alias10_novel10 top1_gated 32.0 32.052 
-   p95, interpolated alias10_novel10 mixture_null 24.2 24.735 
-   p95, interpolated alias10_novel10 mixture_null_plain 59.5 60.495 
-   p95, interpolated alias10_novel10 mixture_null_uncorrected 16.7 16.754 
-   p95, interpolated alias40_novel30 dead_reckoning 15.0 15.459 
-   p95, interpolated alias40_novel30 mean 97.3 97.515 
-   p95, interpolated alias40_novel30 top1 82.3 82.364 
-   p95, interpolated alias40_novel30 top1_gated 27.0 27.088 
-   p95, interpolated alias40_novel30 mixture_null 22.7 22.859 
-   p95, interpolated alias40_novel30 mixture_null_plain 128.3 129.569 
-   p95, interpolated alias40_novel30 mixture_null_uncorrected 18.6 18.768 
-   accepted, mean alias01_novel00 mean 39 38.44 
-   accepted, mean alias01_novel00 top1 35 34.49 
-   accepted, mean alias01_novel00 top1_gated 22 20.98 
-   accepted, mean alias01_novel00 mixture_null_uncorrected 67 64.5 
-   accepted, mean alias04_novel10 mixture_null_uncorrected 55 52.15 
-   accepted, mean alias10_novel10 mixture_null 14 13.5 
-   accepted, mean alias10_novel10 mixture_null_plain 21 27.64 
-   accepted, mean alias10_novel10 mixture_null_uncorrected 34 31.23 
-   accepted, mean alias40_novel30 top1 6 6.54 
-   accepted, mean alias40_novel30 mixture_null 4 3.47 
-   accepted, mean alias40_novel30 mixture_null_plain 52 57.14 
-   accepted, mean alias40_novel30 mixture_null_uncorrected 8 6.94
-24 of 24 cells found. Checked: {'median': 24, 'p95, interpolated': 24, 'worst': 24, 'worst seed': 24, 'failures': 24, 'final drift': 24, 'paired difference': 20, 'coverage, mean': 24, 'coverage, worst seed': 24, 'accepted, mean': 20, 'trusted matches': 16, 'false associations': 16}
+mismatches beyond rounding: 0
+24 of 24 cells found. Checked: {'median': 24, 'p95 as the 19th of 20': 24, 'worst': 24, 'worst seed': 24, 'failures': 24, 'final drift': 24, 'paired difference': 20, 'coverage, mean': 24, 'coverage, worst seed': 24, 'accepted, median': 20, 'trusted matches': 16, 'false associations': 16}
 largest difference between interval ends: 0.05 m
-mismatches beyond rounding: 9 
-   p95, interpolated alias01_novel00 dead_reckoning 15.0 15.459 
-   p95, interpolated alias04_novel10 dead_reckoning 15.0 15.459 
-   p95, interpolated alias04_novel10 mean 68.5 68.552 
-   p95, interpolated alias10_novel10 dead_reckoning 15.0 15.459 
-   p95, interpolated alias40_novel30 dead_reckoning 15.0 15.459 
-   p95, interpolated alias40_novel30 mean 79.8 79.868 
-   p95, interpolated alias40_novel30 top1 82.4 82.458 
-   p95, interpolated alias40_novel30 top1_gated 7.1 7.332 
-   accepted, mean alias04_novel10 mixture_null_plain 91 90.48
+mismatches beyond rounding: 0

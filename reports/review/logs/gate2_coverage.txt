@@ -1,4 +1,4 @@
-commit 608020e, src clean: yes
+commit ac0f951, src clean: yes
 alias40_novel30 mixture_null
 seed   rms  coverage | dead reckoning rms, coverage | right wrong trusted | first outside, s | steps outside, by what began the spell
 1100  12.2    91.8%  |  10.5    93.6% |   143    39 |     58 | odometry 307
@@ -36,6 +36,8 @@ seed   rms  coverage | dead reckoning rms, coverage | right wrong trusted | firs
 mean 80.3% [70.2%, 89.6%], median 93.1%; seeds under 85%: 9, under 50%: 3; dead reckoning mean 93.2%
 mean without the worst 1, 2, 3, 4, 5 seeds: 82.9%, 85.6%, 87.9%, 90.1%, 91.6%
 steps outside: 14805; wrong place 42%, bad entry 0%, right match 0%, odometry 58%; after wrong (part of odometry) 13%
+trusted matches, all steps: 2488, claimed right 65%, really right 76%; by claim 0.00-0.50: 204 steps 44% 63%, 0.50-0.80: 2021 steps 64% 75%, 0.80-0.95: 255 steps 83% 95%, 0.95-1.00: 8 steps 97% 62%
+trusted matches, before the error first passes 10 m: 1267, claimed right 65%, really right 80%; by claim 0.00-0.50: 100 steps 44% 68%, 0.50-0.80: 1016 steps 64% 79%, 0.80-0.95: 148 steps 83% 95%, 0.95-1.00: 3 steps 98% 100%
 alias40_novel30 seed 1114
   from s | error m, heading error rad, NEES at the end | position sd | right place on offer, kept by F1 | trusted right, wrong
        0 |   0.3  +0.005     0.1 |   1.0 |   0   0 |   0   0
@@ -122,6 +124,8 @@ seed   rms  coverage | dead reckoning rms, coverage | right wrong trusted | firs
 mean 87.3% [76.7%, 96.0%], median 97.1%; seeds under 85%: 5, under 50%: 2; dead reckoning mean 93.2%
 mean without the worst 1, 2, 3, 4, 5 seeds: 90.5%, 94.0%, 96.1%, 97.2%, 98.1%
 steps outside: 9538; wrong place 23%, bad entry 1%, right match 0%, odometry 76%; after wrong (part of odometry) 20%
+trusted matches, all steps: 10052, claimed right 82%, really right 98%; by claim 0.00-0.50: 261 steps 43% 93%, 0.50-0.80: 2496 steps 69% 94%, 0.80-0.95: 7128 steps 88% 99%, 0.95-1.00: 167 steps 98% 96%
+trusted matches, before the error first passes 10 m: 5392, claimed right 84%, really right 100%; by claim 0.00-0.50: 60 steps 43% 98%, 0.50-0.80: 1159 steps 71% 99%, 0.80-0.95: 4085 steps 88% 100%, 0.95-1.00: 88 steps 98% 99%
 alias10_novel10 seed 1109
   from s | error m, heading error rad, NEES at the end | position sd | right place on offer, kept by F1 | trusted right, wrong
        0 |   0.8  -0.018     3.1 |   1.0 |   0   0 |   0   0
