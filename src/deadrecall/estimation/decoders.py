@@ -104,9 +104,12 @@ class MixtureNull(_Decoder):
 
     **Known limit of** ``"occupancy"``. Null's share is fixed here, before F1 knows where the robot
     is. If the robot is surely at a known place, null should shrink towards ``null_prior`` and does
-    not. The error only ever favours null, and fades as the robot becomes less certain: at a ratio
-    of 35 a true match gets 0.97 instead of 1.00 with a pose good to 0.3 m, and 0.72 instead of
-    0.74 at 5 m.
+    not. For one isolated place this favours null: by up to 0.03 at a ratio of 35 and about 0.11 at
+    a ratio of 8, fading as the robot becomes less certain.
+
+    **Known limit of both.** Look-alikes lost to the top-K cut are scored at a ratio of at most 1,
+    so the ones that were retrieved are over-believed. This matters when many places share a look
+    and K is small (reports/review/phase1_parts.md, E4).
 
     Neither divides by K: being in the top K of many look-alikes is not evidence.
 
