@@ -7,6 +7,10 @@ Conventions
 * State beliefs have D = 3. A retrieval measurement has D = 2 (position only) unless the
   descriptor also yields a heading, in which case D = 3. Fusion rules must accept both.
 * Position-only code uses ``means[:, :2]`` and ``covs[:, :2, :2]``.
+* Time counts from the start of the run: the first sample of a log is at ``t = dt``. Loaders must
+  subtract any epoch, because the gyro bias variance depends on the age of the run.
+* A covariance of a pose is in the world frame, for the error ``estimate - truth`` with the heading
+  wrapped.
 * The world frame is the first pose of the run: every estimator starts at ``(0, 0, 0)``.
 * Nothing in this module, or in memory/ or estimation/, may import or read ground truth.
 """
@@ -23,7 +27,8 @@ WEIGHT_TOL = 1e-6
 
 def wrap_angle(a):
     """Wrap an angle, or an array of angles, to [-pi, pi)."""
-    return (np.asarray(a) + np.pi) % (2.0 * np.pi) - np.pi
+    w = (np.asarray(a) + np.pi) % (2.0 * np.pi) - np.pi
+    return np.where(w >= np.pi, -np.pi, w)[()]  # just below -pi the remainder rounds up to 2 pi
 
 
 def compose(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -57,6 +62,14 @@ class Belief:
             raise ValueError(f"shape mismatch: {self.means.shape} {self.covs.shape}")
         if not (np.isfinite(self.means).all() and np.isfinite(self.covs).all()):
             raise ValueError("non-finite belief")
+        if not np.isfinite(self.weights).all():
+            raise ValueError("non-finite weights")
+        if h:
+            slack = 1e-9 * max(1.0, float(np.abs(self.covs).max()))
+            if np.abs(self.covs - np.swapaxes(self.covs, 1, 2)).max() > slack:
+                raise ValueError("covariances must be symmetric")
+            if np.linalg.eigvalsh(self.covs).min() < -slack:
+                raise ValueError("covariances must be positive semidefinite")
         if (self.weights < -WEIGHT_TOL).any() or not -WEIGHT_TOL <= self.null_weight <= 1 + 1e-6:
             raise ValueError("weights must be non-negative")
         if abs(float(self.weights.sum()) + self.null_weight - 1.0) > WEIGHT_TOL * max(h, 1):

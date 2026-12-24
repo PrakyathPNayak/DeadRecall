@@ -1,0 +1,7 @@
+# Everything that `make reproduce` regenerates. Tables are written to experiments/results/<name>.md.
+phase1_prior_map: {config: configs/experiments/phase1_prior_map.yaml}
+phase1_online:    {config: configs/experiments/phase1_online.yaml}
+pilot_b:                      # Pilots B and C, owned by memory
+  script: experiments/pilot_b.py
+  run: [run, runs/pilot_b]
+  table: [table, runs/pilot_b]

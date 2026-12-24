@@ -93,11 +93,20 @@ class MixtureNull(_Decoder):
       world of ``area`` square metres. The rest of the world, visited or not, stays with null at
       its average ratio of 1. With the same ``area`` in F1 the area cancels, and a place competes
       with null as ``ratio * (chance that the prior puts the robot there)``. **Keep the two equal.**
-    * ``"entry"``: ``(1 - null_prior) / N`` with ``N = n_searched``. This assumes the robot stands
+    * ``"entry"``: the ``K`` retrieved of ``N = n_searched`` entries hold
+      ``(1 - null_prior) * K / N``, shared equally by the distinct places among them. The total does
+      not depend on how entries merge, and a place seen ten times counts no more than one seen
+      once. This assumes the robot stands
       in mapped territory with probability ``1 - null_prior``. That is right for a complete map and
       badly wrong on the first lap of an online one, where look-alikes then win. Null also gets the
       chance that the match exists but was not retrieved,
       ``(1 - null_prior) * (N - K) / N * min(1, lowest retrieved ratio)``.
+
+    **Known limit of** ``"occupancy"``. Null's share is fixed here, before F1 knows where the robot
+    is. If the robot is surely at a known place, null should shrink towards ``null_prior`` and does
+    not. The error only ever favours null, and fades as the robot becomes less certain: at a ratio
+    of 35 a true match gets 0.97 instead of 1.00 with a pose good to 0.3 m, and 0.72 instead of
+    0.74 at 5 m.
 
     Neither divides by K: being in the top K of many look-alikes is not evidence.
 
@@ -138,7 +147,8 @@ class MixtureNull(_Decoder):
             return known / total, 1 - known * places / total
         k = len(candidates)
         n = max(int(candidates.n_searched), k)
-        return known / n, self.null_prior + known * (n - k) / n * np.exp(min(0.0, lowest))
+        missed = known * (n - k) / n * np.exp(min(0.0, lowest))
+        return known * k / n / places, self.null_prior + missed
 
     def _merge(self, means: np.ndarray, log_ratio: np.ndarray) -> dict[int, list[int]]:
         places: dict[int, list[int]] = {}

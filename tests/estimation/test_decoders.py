@@ -71,8 +71,10 @@ def test_ten_neighbours_of_one_place_count_once(place_prior):
     assert b.weights[1:10].sum() == 0
     np.testing.assert_allclose(b.means[0], a.means[0])
     np.testing.assert_allclose(b.covs[0], a.covs[0])  # not divided by ten
-    # "entry" also books unretrieved entries, 98 of them against 89.
-    assert b.weights[0] == pytest.approx(a.weights[0], rel=0.1 if place_prior == "entry" else 1e-9)
+    # Against null this holds for "occupancy" only. Under "entry", more entries per place mean fewer
+    # places in the same map, so each has a larger share (tests/adversarial, E2).
+    if place_prior == "occupancy":
+        assert b.weights[0] == pytest.approx(a.weights[0])
 
 
 def test_merging_does_not_chain_along_a_path():

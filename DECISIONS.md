@@ -23,6 +23,9 @@ Format: choice, reason, alternatives. Newest last.
 | 17 | 2026-12-24 | Contract gaps for F3/F4 are left open until Phase 3 | F3 needs entry covariance relative to its submap, submap covariances, and a ratio per candidate. Phase 1 does not | Widen the contract now |
 | 18 | 2026-12-24 | Trajectory error is the RMS over time, unaligned | Standard definition; the start pose is known. The pilot did not say which it used | Mean or median over time |
 | 19 | 2026-12-24 | Gate keeps k = 10, with k = 50 as an extra row at x10 and x40 | Matches Pilot A. In a scratch check the top 10 held the right place 61% of the time at x10 and 21% at x40 | Raise k for every row |
+| 20 | 2026-12-25 | D3 `entry`: retrieved entries keep their whole prior mass, shared equally by the distinct places | Bug found by the skeptic (E2): four merged entries kept a quarter of their mass, which favoured null. Fixed with 586 surveyed-map gate runs finished but **unscored and unseen**; that attempt (`3563fbd`) is void and the half is rerun | Mass in proportion to the entry count, which counts repeat visits twice |
+| 21 | 2026-12-25 | D3 `occupancy` keeps its fixed null share | E1: a bias towards null of at most 0.03 at a ratio of 35, and under 0.02 once the pose is worse than 5 m. An exact version needs fusion to undo the decoder's odds | Move the null odds into F1 |
+| 22 | 2026-12-25 | Contracts tightened: time starts at 0, `Belief` checks weights and covariances, telemetry refuses NaN, plug-in names cannot clash across modules | Gaps C1-C4, C6 and C7 found by the skeptic | |
 
 ## Known limits to carry into the report
 

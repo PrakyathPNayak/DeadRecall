@@ -34,12 +34,17 @@ def register(axis: str, name: str):
 
     def wrap(factory):
         old = _PLUGINS.get((axis, name))
-        if old is not None and old.__qualname__ != factory.__qualname__:
+        if old is not None and _identity(old) != _identity(factory):
             raise KeyError(f"{axis}/{name} is already registered by {old!r}")
         _PLUGINS[axis, name] = factory
         return factory
 
     return wrap
+
+
+def _identity(factory) -> tuple[str, str]:
+    """Same module and name: a reload of the same plug-in, not a clash."""
+    return factory.__module__, factory.__qualname__
 
 
 def _discover(axis: str) -> None:

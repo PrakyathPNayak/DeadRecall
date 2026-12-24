@@ -1,0 +1,51 @@
+# Phase 1 gate, part 1: Pilot A as it was. The memory holds true positions, surveyed on a separate
+# lap, so this is localisation and not mapping. uv run python -m deadrecall.arena.run <this file>
+name: phase1_prior_map
+mode: prior_map
+seeds: tuning                 # 1000-1019, from configs/splits.yaml
+world: {name: fig8, laps: 3}   # the four worlds of configs/data/pilot_a.yaml
+map_laps: 1                   # driven after the run, cut off before the estimator sees the log
+proprio: {name: wheel_gyro}
+memory: {name: standard, key: K0, index: exact, update: M0}
+appearance: {name: kde_ratio}
+loop: {k: 10, exclude_recent_s: 20, submap_length_m: 10}
+conditions:
+  alias01_novel00: {alias: 1, novel: 0.0}
+  alias04_novel10: {alias: 4, novel: 0.1}
+  alias10_novel10: {alias: 10, novel: 0.1}
+  alias40_novel30: {alias: 40, novel: 0.3}
+baseline: dead_reckoning
+# correlation is "none": a surveyed map is independent of the filter. The gate is judged on
+# the rows without `extra`; they are fixed in .agent/PHASE1.md, "Settings for the gate".
+methods:
+  dead_reckoning: {}
+  mean:
+    decoder: {name: D1, include_spread: false}
+    fusion: {name: F0, gate: 1.0, correlation: none}
+  top1:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 1.0, correlation: none}
+  top1_gated:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 0.99, correlation: none}
+  mixture_null:
+    decoder: {name: D3, place_prior: entry, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+  mean_spread:
+    extra: true
+    decoder: {name: D1, include_spread: true}
+    fusion: {name: F0, gate: 1.0, correlation: none}
+  mixture_null_occupancy:
+    extra: true
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+  mixture_null_k50:      # the right place is often missing from the top 10 here
+    extra: true
+    conditions: [alias10_novel10, alias40_novel30]
+    loop: {k: 50}
+    decoder: {name: D3, place_prior: entry, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+# Configurations tried per method before this file was fixed. Equal budgets, or say why not.
+tuning: >-
+  arena ran no method on these seeds beforehand; world had set its drift on them, so that dead
+  reckoning is near 10 m

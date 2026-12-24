@@ -29,7 +29,7 @@ class TelemetryWriter:
         missing = [k for k in REQUIRED if k not in record]
         if missing:
             raise ValueError(f"telemetry step is missing {missing}")
-        self._file.write(json.dumps(record, default=_plain) + "\n")
+        self._file.write(json.dumps(record, default=_plain, allow_nan=False) + "\n")
 
     def close(self) -> None:
         self._file.close()
