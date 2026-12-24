@@ -35,6 +35,7 @@ def load(m, seed):
 
 seeds = sorted(int(p.name[5:]) for p in (root / c / method).glob("seed_*"))
 kinds = ["wrong place", "bad entry", "right match", "odometry"]
+trust = []  # leading responsibility, right place, before the error first passed 10 m
 totals, late, cover, base = dict.fromkeys(kinds, 0), 0, [], []
 print(f"{c} {method}\nseed   rms  coverage | dead reckoning rms, coverage | right wrong trusted | first outside, s | steps outside, by what began the spell")
 for seed in seeds:
@@ -52,6 +53,8 @@ for seed in seeds:
             z = e[j, :2] @ np.linalg.solve(P[j, :2, :2], e[j, :2])
             kind = "wrong place" if gap > 3 else "bad entry" if z > 9 else "right match"
             rw[int(gap > 3)] += 1
+            if max(r) > s[i]["null_weight"]:
+                trust.append((max(r), gap <= 3, np.hypot(*e[:i, :2].T).max() <= 10))
             before = np.hypot(*e[i - 1, :2])
             events.append((t[i], kind, gap, max(r), s[i]["null_weight"], before, np.hypot(*e[i, :2]), nees[i - 1], nees[i], np.sqrt(P[i, 2, 2])))
             if kind == "wrong place":
@@ -85,3 +88,8 @@ print(f"mean {cover.mean():.1%} [{np.percentile(boot, 2.5):.1%}, {np.percentile(
 order = np.sort(cover)
 print("mean without the worst 1, 2, 3, 4, 5 seeds: " + ", ".join(f"{order[k:].mean():.1%}" for k in range(1, 6)))
 print(f"steps outside: {whole}; " + ", ".join(f"{k} {v / whole:.0%}" for k, v in totals.items()) + f"; after wrong (part of odometry) {late / whole:.0%}")
+trust = np.array(trust, float)
+for name, a in (("all steps", trust), ("before the error first passes 10 m", trust[trust[:, 2] == 1])):
+    print(f"trusted matches, {name}: {len(a)}, claimed right {a[:, 0].mean():.0%}, really right {a[:, 1].mean():.0%}; by claim "
+          + ", ".join(f"{lo:.2f}-{hi:.2f}: {len(b)} steps {b[:, 0].mean():.0%} {b[:, 1].mean():.0%}" for lo, hi in ((0, .5), (.5, .8), (.8, .95), (.95, 1.0001))
+                      if len(b := a[(a[:, 0] >= lo) & (a[:, 0] < hi)])))

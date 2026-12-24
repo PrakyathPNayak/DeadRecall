@@ -35,7 +35,7 @@ for line in open(sys.argv[1]):
     if len(c) == 11:
         seen.add(key)
         check("median", key, c[2].split()[0], np.median(x), 1)
-        check("p95, interpolated", key, c[3], np.percentile(x, 95), 1)
+        check("p95 as the 19th of 20", key, c[3], np.sort(x)[18], 1)
         check("worst", key, c[4].split()[0], x.max(), 1)
         check("worst seed", key, re.search(r"\((\d+)\)", c[4])[1], 1100 + int(x.argmax()))
         check("failures", key, c[5].split("/")[0], int((g > 0).sum()))
@@ -56,7 +56,7 @@ for line in open(sys.argv[1]):
             check("trusted matches", key, n, total)
             check("false associations", key, share, 100 * sum(r["false"] for r in runs) / total)
         if c[8] != "n/a":
-            check("accepted, mean", key, c[8].strip("%"), 100 * np.mean([r["accepted"] for r in runs]))
+            check("accepted, median", key, c[8].strip("%"), 100 * np.median([r["accepted"] for r in runs]))
 print(f"{len(seen)} of {len(rows)} cells found. Checked: {count}")
 print(f"largest difference between interval ends: {ends:.2f} m")
 print(f"mismatches beyond rounding: {len(wrong)}", *("\n   " + " ".join(map(str, w)) for w in wrong))

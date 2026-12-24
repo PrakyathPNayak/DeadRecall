@@ -1,0 +1,24 @@
+commit 608020e, src clean: yes
+rule 6, on the first gate's seeds
+alias10_novel10, 20 seeds. dead reckoning median 10.4 m
+  gated_step median   14.6  worst   31.9  worse than dead reckoning  55% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  68% | position sd    5.5 m
+     coverage by seed: 0:65% 1:67% 2:80% 3:70% 4:92% 5:54% 6:81% 7:62% 8:17% 9:95% 10:81% 11:49% 12:95% 13:100% 14:58% 15:33% 16:63% 17:72% 18:100% 19:33%
+     rms by seed:      0:17.1 1:10.9 2:11.2 3:14.2 4:4.3 5:31.9 6:11.5 7:17.5 8:15.5 9:8.9 10:9.0 11:17.1 12:7.1 13:5.7 14:15.9 15:30.5 16:18.9 17:15.0 18:5.1 19:15.3
+     largest one-step difference over all steps and seeds: position 5.0e-07 m, heading 3.4e-09 rad, covariance 1.6e-08 relative
+  gated      median   14.6  worst   31.9  worse than dead reckoning  55% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  68% | position sd    5.5 m
+     coverage by seed: 0:65% 1:67% 2:80% 3:70% 4:92% 5:54% 6:81% 7:62% 8:17% 9:95% 10:81% 11:49% 12:95% 13:100% 14:58% 15:33% 16:63% 17:72% 18:100% 19:33%
+     rms by seed:      0:17.1 1:10.9 2:11.2 3:14.2 4:4.3 5:31.9 6:11.5 7:17.5 8:15.5 9:8.9 10:9.0 11:17.1 12:7.1 13:5.7 14:15.9 15:30.5 16:18.9 17:15.0 18:5.1 19:15.3
+  gated_true median    5.3  worst   18.7  worse than dead reckoning   5% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  98% | position sd    6.2 m
+     coverage by seed: 0:100% 1:100% 2:100% 3:100% 4:100% 5:100% 6:100% 7:99% 8:100% 9:95% 10:100% 11:100% 12:100% 13:100% 14:70% 15:100% 16:99% 17:100% 18:100% 19:99%
+     rms by seed:      0:6.2 1:5.2 2:4.7 3:6.3 4:3.6 5:2.8 6:6.2 7:3.7 8:3.8 9:6.2 10:5.2 11:2.5 12:5.3 13:5.4 14:18.7 15:3.7 16:7.5 17:5.6 18:4.2 19:6.2
+alias40_novel30, 20 seeds. dead reckoning median 10.4 m
+  gated_step median   13.1  worst   36.4  worse than dead reckoning  70% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  62% | position sd    5.3 m
+     coverage by seed: 0:66% 1:16% 2:98% 3:27% 4:75% 5:44% 6:41% 7:69% 8:22% 9:93% 10:74% 11:74% 12:86% 13:62% 14:55% 15:28% 16:52% 17:99% 18:83% 19:72%
+     rms by seed:      0:14.0 1:36.4 2:7.9 3:14.8 4:12.2 5:22.4 6:14.6 7:9.6 8:26.4 9:7.5 10:7.7 11:10.5 12:7.4 13:14.3 14:16.3 15:17.5 16:17.4 17:7.5 18:7.7 19:9.1
+     largest one-step difference over all steps and seeds: position 3.3e-07 m, heading 4.2e-09 rad, covariance 1.6e-08 relative
+  gated      median   13.1  worst   36.4  worse than dead reckoning  70% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  62% | position sd    5.3 m
+     coverage by seed: 0:66% 1:16% 2:98% 3:27% 4:75% 5:44% 6:41% 7:69% 8:22% 9:93% 10:74% 11:74% 12:86% 13:62% 14:55% 15:28% 16:52% 17:99% 18:83% 19:72%
+     rms by seed:      0:14.0 1:36.4 2:7.9 3:14.8 4:12.2 5:22.4 6:14.6 7:9.6 8:26.4 9:7.5 10:7.7 11:10.5 12:7.4 13:14.3 14:16.3 15:17.5 16:17.4 17:7.5 18:7.7 19:9.1
+  gated_true median    5.4  worst   16.8  worse than dead reckoning  10% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  +0.000 | inside the 95% region, mean  98% | position sd    6.5 m
+     coverage by seed: 0:100% 1:100% 2:100% 3:100% 4:100% 5:100% 6:99% 7:99% 8:100% 9:95% 10:100% 11:100% 12:100% 13:100% 14:73% 15:100% 16:99% 17:100% 18:100% 19:98%
+     rms by seed:      0:3.5 1:5.5 2:5.4 3:6.4 4:4.5 5:3.0 6:5.6 7:3.4 8:4.6 9:5.9 10:5.3 11:2.3 12:6.8 13:5.2 14:16.8 15:5.3 16:8.2 17:6.7 18:4.1 19:6.0
