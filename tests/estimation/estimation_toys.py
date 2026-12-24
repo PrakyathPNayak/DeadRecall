@@ -47,4 +47,5 @@ def make_context(candidates=None):
 
 def random_spd(rng, dim, low=-3, high=3):
     q, _ = np.linalg.qr(rng.normal(size=(dim, dim)))
-    return (q * 10.0 ** rng.uniform(low, high, dim)) @ q.T
+    a = (q * 10.0 ** rng.uniform(low, high, dim)) @ q.T
+    return 0.5 * (a + a.T)
