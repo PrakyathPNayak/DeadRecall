@@ -7,10 +7,12 @@ from pathlib import Path
 import arena_fakes
 import numpy as np
 import pytest
+import yaml
 
 from deadrecall.arena import adapters, calibration, loop, oracle, run, runner, seeds
-from deadrecall.arena.config import check_experiment, load_experiment, run_config
+from deadrecall.arena.config import check_experiment, grid, is_extra, load_experiment, run_config
 from deadrecall.arena.scoring import score_run
+from deadrecall.registry import build
 from deadrecall.telemetry import read_telemetry
 
 CONFIGS = seeds.ROOT / "configs" / "experiments"
@@ -128,8 +130,14 @@ def test_scores_separate_a_clear_world_from_an_ambiguous_one(tmp_path):
 
 def test_calibration_pairs_keep_look_alikes_in_different_and_novel_looks_out_of_same():
     world = {"name": "arena_circle", "laps": 3, "alias": 5, "novel": 0.3}
-    log, truth = adapters.make_world(world, 3)
-    same, different = calibration.pairs(log, truth, 20.0, np.random.default_rng(0))
+    same, different = [], []
+    for seed in range(40):
+        log, truth = adapters.make_world(world, seed)
+        s, d = calibration.pairs(log, truth, 20.0, np.random.default_rng(seed))
+        assert len(s) <= 50 and len(d) <= 75  # 150 observations, each used once per class
+        same.append(s)
+        different.append(d)
+    same, different = np.concatenate(same), np.concatenate(different)
     assert same.min() > 0.9
     look_alikes = np.mean(different > 0.9)  # 4 of 49 other places, both looks not novel
     assert look_alikes == pytest.approx(4 / 49 * 0.7**2, abs=0.02)
@@ -139,7 +147,16 @@ def test_calibration_is_reproducible(tmp_path):
     for name in ("a", "b"):
         path = tmp_path / f"{name}.npz"
         calibration.calibrate({"name": "arena_circle", "laps": 3}, 1, [5, 6], 20.0, path)
-    assert calibration.digest(tmp_path / "a.npz") == calibration.digest(tmp_path / "b.npz")
+    a = calibration.describe(tmp_path / "a.npz")
+    assert a == calibration.describe(tmp_path / "b.npz")
+    assert a["seeds"] == [5, 6] and 50 < a["same_pairs"] <= 100 and 75 < a["different_pairs"] <= 150
+
+
+def test_a_run_records_its_calibration(tmp_path):
+    do(tmp_path)
+    used = json.loads((tmp_path / "status.json").read_text())["calibration"]
+    assert used == calibration.describe(tmp_path / "calibration.npz")
+    assert used["seeds"] == seeds.split_seeds("calibration")
 
 
 # Records and refusals ---------------------------------------------------------------------------
@@ -191,13 +208,32 @@ def test_an_experiment_with_one_heldout_or_calibration_seed_is_refused(fake_spli
 
 
 def test_the_command_line_refuses_the_real_heldout_split(tmp_path, capsys):
-    import yaml
-
     path = tmp_path / "exp.yaml"
     path.write_text(yaml.safe_dump(arena_fakes.experiment(seeds="heldout")))
     with pytest.raises(SystemExit):
         run.main([str(path), "--out", str(tmp_path / "runs")])
     assert "held out" in capsys.readouterr().err and not (tmp_path / "runs").exists()
+
+
+def area(D3, F1):
+    parts = {"decoder": {"name": "D3"}, "fusion": {"name": "F1"}}
+    for part, value in zip(parts.values(), (D3, F1), strict=True):
+        if value is not None:
+            part["area"] = value
+    return parts
+
+
+def test_equal_areas_are_accepted():
+    methods = {"dead_reckoning": {}, "x": area(D3=5_000, F1=5_000)}
+    check_experiment(arena_fakes.experiment(methods=methods))
+
+
+def test_a_method_can_be_limited_to_some_conditions():
+    methods = {"dead_reckoning": {}, "x": {**arena_fakes.FILTER, "conditions": ["b"]}}
+    exp = check_experiment(
+        arena_fakes.experiment(conditions={"a": {}, "b": {}}, methods=methods, seeds=[1])
+    )
+    assert grid(exp) == [("a", "dead_reckoning", 1), ("b", "dead_reckoning", 1), ("b", "x", 1)]
 
 
 @pytest.mark.parametrize(
@@ -210,6 +246,10 @@ def test_the_command_line_refuses_the_real_heldout_split(tmp_path, capsys):
         {"loop": {"kk": 3}},
         {"methods": {"dead_reckoning": {}, "x": {"decodr": "D0"}}},
         {"mode": "prior_map", "map_laps": 0},
+        {"methods": {"dead_reckoning": {"extra": True}}},
+        {"methods": {"dead_reckoning": {}, "x": {**arena_fakes.FILTER, "conditions": ["no"]}}},
+        {"methods": {"dead_reckoning": {}, "x": area(D3=10_000, F1=20_000)}},
+        {"methods": {"dead_reckoning": {}, "x": area(D3=10_000, F1=None)}},
     ],
 )
 def test_mistakes_in_an_experiment_file_are_errors(change):
@@ -223,6 +263,29 @@ def test_the_gate_files_match_the_plan():
     assert a["seeds"] == b["seeds"] == list(range(1000, 1020))
     for key in ("world", "map_laps", "conditions", "memory", "proprio", "loop"):
         assert a[key] == b[key]  # so the two experiments run on the same worlds
-    looks = [(c["alias"], c["novel"]) for c in a["conditions"].values()]
-    assert looks == [(1, 0.0), (4, 0.1), (10, 0.1), (40, 0.3)]
-    assert list(a["methods"]) == list(b["methods"])
+    pilot = yaml.safe_load((seeds.ROOT / "configs" / "data" / "pilot_a.yaml").read_text())
+    assert [{**a["world"], **c} for c in a["conditions"].values()] == pilot["worlds"]
+    # .agent/PHASE1.md, "Settings for the gate".
+    main = ["dead_reckoning", "mean", "top1", "top1_gated", "mixture_null"]
+    for exp, correlation, place_prior in ((a, "none", "entry"), (b, "ci", "occupancy")):
+        methods = exp["methods"]
+        assert [m for m in methods if not is_extra(exp, m)] == main
+        assert not any("conditions" in methods[m] or "loop" in methods[m] for m in main)
+        assert {methods[m]["fusion"]["correlation"] for m in main[1:]} == {correlation}
+        assert [methods[m]["fusion"]["gate"] for m in main[1:]] == [1.0, 1.0, 0.99, 0.99]
+        assert methods["mean"]["decoder"] == {"name": "D1", "include_spread": False}
+        assert methods["mixture_null"]["decoder"]["place_prior"] == place_prior
+        k50 = methods["mixture_null_k50"]
+        assert k50["loop"] == {"k": 50} and list(exp["conditions"])[2:] == k50["conditions"]
+        assert {k: k50[k] for k in ("decoder", "fusion")} == methods["mixture_null"]
+
+
+def test_the_gate_plugins_can_be_built():
+    """Every plug-in named in the gate files exists and accepts its parameters."""
+    model = build("appearance", "kde_ratio").fit(np.linspace(0.5, 1, 50), np.linspace(-1, 0.5, 50))
+    for mode in ("prior_map", "online"):
+        exp = load_experiment(CONFIGS / f"phase1_{mode}.yaml")
+        build("memory", exp["memory"])
+        for method in filter(None, exp["methods"].values()):
+            build("decoder", method["decoder"], appearance_model=model)
+            build("fusion", method["fusion"])

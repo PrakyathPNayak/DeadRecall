@@ -146,7 +146,7 @@ def run_one(
                 if calibration_file is None:
                     calibration_file = out / "calibration.npz"
                     _calibrate(config, calibration_file)
-                status["calibration_digest"] = calibration.digest(Path(calibration_file))
+                status["calibration"] = calibration.describe(Path(calibration_file))
             estimate_run(config, out, calibration_file)
         status["state"] = "ok"
     except Exception as e:  # recorded, and counted as a failure when scoring
@@ -199,22 +199,36 @@ def run_experiment(
     processes: int = MAX_PROCESSES,
     heldout_reason: str | None = None,
     say=print,
+    resume: Path | None = None,
 ) -> Path:
-    """Run every condition, method and seed into a new directory under ``root``."""
+    """Run every condition, method and seed into a new directory under ``root``.
+
+    ``resume`` finishes an attempt that was interrupted, with the same config and commit. It runs
+    what never ran. A run that was cut short gets one more try, as when a worker dies; a run that
+    ended, well or badly, is never repeated.
+    """
     seeds.authorize(exp["seeds"], heldout_reason, {"experiment": exp["name"]})
     source = provenance()
-    stamp = time.strftime("%Y%m%dT%H%M%S")
-    out = Path(root) / exp["name"] / f"{stamp}_{(source['commit'] or 'nogit')[:7]}"
-    out.mkdir(parents=True)  # an existing directory is an error: no run is ever overwritten
-    (out / "experiment.yaml").write_text(yaml.safe_dump(exp, sort_keys=False))
-    write_json(out / "provenance.json", source)
+    if resume is None:
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        out = Path(root) / exp["name"] / f"{stamp}_{(source['commit'] or 'nogit')[:7]}"
+        out.mkdir(parents=True)  # an existing directory is an error: no run is ever overwritten
+        (out / "experiment.yaml").write_text(yaml.safe_dump(exp, sort_keys=False))
+        write_json(out / "provenance.json", source)
+    else:
+        out = Path(resume)
+        before = json.loads((out / "provenance.json").read_text())
+        same_code = all(before[k] == source[k] for k in ("commit", "dirty", "changes"))
+        if yaml.safe_load((out / "experiment.yaml").read_text()) != exp or not same_code:
+            raise ValueError("only the same config and commit can be resumed; start a new attempt")
 
     processes = max(1, min(processes, MAX_PROCESSES))
     clock = time.perf_counter()
     first = {c: run_config(exp, c, _any_with_memory(exp)) for c in exp["conditions"]}
     files = {c: out / "calibration" / f"{c}.npz" for c in first}
     if any(config["memory"] is not None for config in first.values()):
-        tasks = {c: (_calibration_task, (first[c], files[c])) for c in first}
+        todo = [c for c in first if not files[c].exists()]
+        tasks = {c: (_calibration_task, (first[c], files[c])) for c in todo}
         for c, _, error in parallel(tasks, processes):
             if error:  # the runs that need this file will fail, and be recorded as failures
                 say(f"calibration of {c} failed:\n{error}")
@@ -227,7 +241,10 @@ def run_experiment(
         keywords = {
             "calibration_file": files[c], "heldout_reason": heldout_reason, "source": source,
         }  # fmt: skip
-        jobs[c, m, s] = (_run_task, (run_config(exp, c, m), s, run_dir(out, c, m, s), keywords))
+        path = run_dir(out, c, m, s)
+        tries = _tries(path)
+        if tries is not None:
+            jobs[c, m, s] = (_run_task, (run_config(exp, c, m), s, path, keywords, tries))
     n_failed = 0
     for n, (key, status, error) in enumerate(parallel(jobs, processes), 1):
         if error:  # the process died, or run_one itself raised
@@ -249,13 +266,22 @@ def _calibration_task(attempt: int, config: dict[str, Any], path: Path) -> None:
     _calibrate(config, path)
 
 
-def _run_task(attempt: int, config, seed, out_dir, keywords) -> dict[str, Any]:
-    return run_one(config, seed, out_dir, attempt=attempt, **keywords)
+def _tries(path: Path) -> int | None:
+    """How often a run was already cut short, or ``None`` if it must not run again."""
+    try:
+        status = json.loads((path / "status.json").read_text())
+    except FileNotFoundError:
+        return 0
+    return 1 if status["state"] == "started" and status["attempt"] == 1 else None
+
+
+def _run_task(attempt: int, config, seed, out_dir, keywords, tries: int) -> dict[str, Any]:
+    return run_one(config, seed, out_dir, attempt=attempt + tries, **keywords)
 
 
 def _record_failure(arguments: tuple, error: str) -> dict[str, Any]:
     """The process could not write its own verdict, so write it here."""
-    config, seed, out_dir, _ = arguments
+    config, seed, out_dir, *_ = arguments
     path = Path(out_dir) / "status.json"
     status = json.loads(path.read_text()) if path.exists() else {"seed": seed, "config": config}
     status.update(state="failed", error=error)

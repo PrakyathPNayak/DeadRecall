@@ -25,12 +25,15 @@ def main(argv: list[str] | None = None) -> None:
         metavar="REASON",
         help="run held-out seeds; the reason is logged in experiments/heldout_log.jsonl",
     )
+    parser.add_argument(
+        "--resume", metavar="DIR", type=Path, help="finish this interrupted attempt"
+    )
     a = parser.parse_args(argv)
     exp = load_experiment(a.config)
     processes = a.processes or exp.get("processes", MAX_PROCESSES)
     say = functools.partial(print, flush=True)
     try:
-        out = run_experiment(exp, a.out, processes, a.allow_heldout, say)
+        out = run_experiment(exp, a.out, processes, a.allow_heldout, say, a.resume)
     except SplitError as e:
         parser.exit(2, f"refused: {e}\n")
     print(report(out, processes))

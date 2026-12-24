@@ -3,14 +3,9 @@
 Runs name this module under ``imports``, so spawned workers register the fakes as well.
 """
 
-import importlib.util
 import os
-import pickle
-import sys
 import time
-import types
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -23,12 +18,6 @@ from deadrecall.contracts import (
     wrap_angle,
 )
 from deadrecall.registry import register
-
-if importlib.util.find_spec("deadrecall.world.io") is None:  # until world/ is merged
-    io = types.ModuleType("deadrecall.world.io")
-    io.save_log = io.save_truth = lambda path, x: Path(path).write_bytes(pickle.dumps(x))
-    io.load_log = io.load_truth = lambda path: pickle.loads(Path(path).read_bytes())
-    sys.modules[io.__name__] = io
 
 
 @register("world", "arena_circle")

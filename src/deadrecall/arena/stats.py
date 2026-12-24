@@ -97,6 +97,26 @@ def paired_bootstrap(
     return float(f(_medians(a), _medians(b))), low, high
 
 
+def paired_difference(
+    a, b, level: float = 0.95, seed: int = 0, resamples: int = RESAMPLES
+) -> tuple[float, float, float]:
+    """Median over seeds of ``a - b`` on the same seed: (value, low, high).
+
+    This is not the difference of the medians: it says what changes on a typical seed.
+    """
+    a, b = _checked(a), _checked(b)
+    if len(a) != len(b):
+        raise ValueError(f"paired samples must match: {len(a)} against {len(b)}")
+    d = _difference(a, b)
+
+    def middle(x):
+        with np.errstate(invalid="ignore"):
+            return np.nan_to_num(_medians(x), nan=0.0, posinf=np.inf, neginf=-np.inf)
+
+    low, high = _interval(middle(d[_resample(len(d), seed, resamples)]), level)
+    return float(middle(d)), low, high
+
+
 def rate_interval(count: int, total: int, level: float = 0.95) -> tuple[float, float]:
     """Exact (Clopper-Pearson) interval. A bootstrap of 0 failures in 20 would claim [0, 0]."""
     if total <= 0 or not 0 <= count <= total:

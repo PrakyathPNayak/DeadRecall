@@ -3,7 +3,7 @@
 name: phase1_online
 mode: online
 seeds: tuning                 # 1000-1019, from configs/splits.yaml
-world: {name: fig8, laps: 3, obs_every: 5}
+world: {name: fig8, laps: 3}   # the four worlds of configs/data/pilot_a.yaml
 map_laps: 1                   # unused here; kept so that both experiments cut the same worlds
 proprio: {name: wheel_gyro}
 memory: {name: standard, key: K0, index: exact, update: M0}
@@ -15,12 +15,45 @@ conditions:
   alias10_novel10: {alias: 10, novel: 0.1}
   alias40_novel30: {alias: 40, novel: 0.3}
 baseline: dead_reckoning
-# correlation is "ci" for every method: remembered positions share the drift of the pose.
+# correlation is "ci": remembered positions share the drift of the pose. The gate is judged on
+# the rows without `extra`; they are fixed in .agent/PHASE1.md, "Settings for the gate".
 methods:
   dead_reckoning: {}
-  mean:         {decoder: {name: D1}, fusion: {name: F0, gate: 1.0, correlation: ci}}
-  top1:         {decoder: {name: D0}, fusion: {name: F0, gate: 1.0, correlation: ci}}
-  top1_gated:   {decoder: {name: D0}, fusion: {name: F0, gate: 0.99, correlation: ci}}
-  mixture_null: {decoder: {name: D3}, fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}}
+  mean:
+    decoder: {name: D1, include_spread: false}
+    fusion: {name: F0, gate: 1.0, correlation: ci}
+  top1:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 1.0, correlation: ci}
+  top1_gated:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 0.99, correlation: ci}
+  mixture_null:
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+  mean_spread:
+    extra: true
+    decoder: {name: D1, include_spread: true}
+    fusion: {name: F0, gate: 1.0, correlation: ci}
+  mixture_null_entry:
+    extra: true
+    decoder: {name: D3, place_prior: entry, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+  mixture_null_k50:      # the right place is often missing from the top 10 here
+    extra: true
+    conditions: [alias10_novel10, alias40_novel30]
+    loop: {k: 50}
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+  mixture_null_uncorrected:   # treats remembered positions as independent fixes
+    extra: true
+    decoder: {name: D3, place_prior: occupancy, area: 10000}
+    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+  top1_gated_uncorrected:
+    extra: true
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 0.99, correlation: none}
 # Configurations tried per method before this file was fixed. Equal budgets, or say why not.
-tuning: {dead_reckoning: 0, mean: 0, top1: 0, top1_gated: 0, mixture_null: 0}
+tuning: >-
+  arena ran no method on these seeds beforehand; world had set its drift on them, so that dead
+  reckoning is near 10 m

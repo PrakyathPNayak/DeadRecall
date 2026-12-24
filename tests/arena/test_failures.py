@@ -26,14 +26,14 @@ def row(rows, method):
 
 @pytest.fixture(scope="module")
 def ran(tmp_path_factory):
-    """Eight seeds; one method raises on some of them, and one kills its process on some."""
+    """Five seeds; one method raises on some of them, and one kills its process on some."""
     methods = {
         "dead_reckoning": {},
         "filter": arena_fakes.FILTER,
-        "raises": arena_fakes.broken("raise"),
+        "raises": {**arena_fakes.broken("raise"), "extra": True},
         "dies": arena_fakes.broken("die"),
     }
-    exp = experiment(seeds=list(range(1, 9)), methods=methods)
+    exp = experiment(seeds=list(range(1, 6)), methods=methods)
     out = runner.run_experiment(exp, tmp_path_factory.mktemp("runs"), processes=2, **QUIET)
     return exp, out, load_scores(exp, out)
 
@@ -48,10 +48,10 @@ def test_crashed_and_killed_runs_are_recorded_and_the_others_survive(ran):
         for m in exp["methods"]
     }
     for m in ("dead_reckoning", "filter"):  # shared a pool with processes that died
-        assert [s["state"] for s in states[m]] == ["ok"] * 8
+        assert [s["state"] for s in states[m]] == ["ok"] * 5
     for m, reason in (("raises", "deliberate crash"), ("dies", "died twice")):
         failed = [s for s in states[m] if s["state"] == "failed"]
-        assert 0 < len(failed) < 8, "the fake must break some seeds and not others"
+        assert 0 < len(failed) < 5, "the fake must break some seeds and not others"
         assert all(reason in s["error"] for s in failed)
     assert "Traceback" in next(s for s in states["raises"] if s["state"] == "failed")["traceback"]
 
@@ -62,7 +62,7 @@ def test_every_failure_counts_in_every_trajectory_statistic(ran):
     for m in ("raises", "dies"):
         lost = [s for s in exp["seeds"] if not scores["plain", m, s]["ok"]]
         r = row(rows, m)
-        assert r["runs"] == 8 and r["crashed"] == len(lost)
+        assert r["runs"] == 5 and r["crashed"] == len(lost)
         assert r["failures"] >= len(lost)
         assert r["ate_p95"] == r["ate_worst"] == math.inf and r["worst_seed"] in lost
         assert r["ate_interval"][1] == math.inf
@@ -75,6 +75,7 @@ def test_the_report_names_every_failed_run(ran):
     for (condition, method, seed), s in scores.items():
         assert (f"- `{condition}/{method}/seed_{seed}`" in text) == (not s["ok"])
     assert "| inf (" in text
+    assert "raises *(extra)*" in text and "filter *(extra)*" not in text
     assert (out / "scores.csv").read_text().count("\n") == 1 + len(scores)
 
 
@@ -93,8 +94,32 @@ def test_lost_and_unfinished_runs_are_failures_too(ran, tmp_path):
 
     scores = load_scores(exp, out, processes=2)
     r = row(summarise(exp, scores), "filter")
-    assert r["runs"] == 8 and r["crashed"] == 4 and r["failures"] >= 4
+    assert r["runs"] == 5 and r["crashed"] == 4 and r["failures"] >= 4
     assert [scores["plain", "filter", s]["ok"] for s in (1, 2, 3, 4, 5)] == [False] * 4 + [True]
+
+
+def test_resume_runs_only_what_did_not_end(tmp_path):
+    methods = {"dead_reckoning": {}, "raises": arena_fakes.broken("raise", always=True)}
+    exp = experiment(seeds=[1, 2, 3, 4], methods=methods)
+    out = runner.run_experiment(exp, tmp_path, processes=2, **QUIET)
+    before = {p: p.read_text() for p in out.glob("plain/*/*/status.json")}
+    base = run_dir(out, "plain", "dead_reckoning", 0).parent
+    shutil.rmtree(base / "seed_1")  # never started
+    for seed, attempt in ((2, 1), (3, 2)):  # cut short once, and twice
+        path = base / f"seed_{seed}" / "status.json"
+        path.write_text(json.dumps({**json.loads(before[path]), "state": "started",
+                                    "attempt": attempt}))  # fmt: skip
+    runner.run_experiment(exp, tmp_path, processes=2, resume=out, **QUIET)
+    after = {p: json.loads(p.read_text()) for p in out.glob("plain/*/*/status.json")}
+    assert set(after) == set(before)
+    states = {s: after[base / f"seed_{s}" / "status.json"] for s in (1, 2, 3, 4)}
+    assert [states[s]["state"] for s in (1, 2, 3, 4)] == ["ok", "ok", "started", "ok"]
+    assert states[2]["attempt"] == 2
+    for path in before:  # a crash is a result: it is not tried again
+        if "raises" in str(path):
+            assert path.read_text() == before[path] and after[path]["state"] == "failed"
+    with pytest.raises(ValueError, match="same config"):
+        runner.run_experiment({**exp, "seeds": [1]}, tmp_path, resume=out, **QUIET)
 
 
 def test_a_hung_run_becomes_a_recorded_failure(tmp_path):

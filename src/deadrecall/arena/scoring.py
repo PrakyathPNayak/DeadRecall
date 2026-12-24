@@ -33,6 +33,7 @@ def failed_score(reason: str) -> dict[str, Any]:
         "association": None,
         "accepted": None,
         "world_digest": None,
+        "calibration": None,
         "seconds": None,
     }
 
@@ -44,7 +45,7 @@ def score_run(out_dir: str | Path) -> dict[str, Any]:
         status = json.loads((out / "status.json").read_text())
     except (OSError, ValueError):
         return failed_score("no status file: the run never started or was lost")
-    kept = {"world_digest": status.get("world_digest"), "seconds": status.get("seconds")}
+    kept = {k: status.get(k) for k in ("world_digest", "calibration", "seconds")}
     if status.get("state") != "ok":
         reason = status.get("error") or f"left in state {status.get('state')!r}"
         return {**failed_score(reason), **kept}
@@ -109,8 +110,10 @@ def _retrieval(out, config, log, truth, steps, true) -> dict[str, Any]:
         entries["novel"], config["loop"]["exclude_recent_s"], radius=RADIUS,
     )  # fmt: skip
 
-    # A decoder that blends its candidates (D1) trusts no single one: the rate is undefined.
-    blended = any(s["accepted"] and not s["responsibilities"] for s in steps)
+    # Responsibilities have one row per candidate, and a merged place puts its total on its leader,
+    # so the largest one names the entry whose true position is judged. A decoder that blends its
+    # candidates (D1) reports none: it trusts no single entry, and the rate is not applicable.
+    blended = any(s["candidates"]["ids"] and not s["responsibilities"] for s in steps)
     order = np.argsort(entries["ids"])
     ids, xy = entries["ids"][order], entries["xy"][order]
     chosen = []

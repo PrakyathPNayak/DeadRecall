@@ -31,6 +31,15 @@ def test_paired_bootstrap_uses_the_pairing():
     assert stats.paired_bootstrap(hard + 1, hard) == pytest.approx((1, 1, 1))
 
 
+def test_paired_difference_is_the_median_of_the_differences():
+    a, b = [1.0, 5.0, 9.0], [2.0, 9.0, 3.0]  # differences -1, -4, 6; medians 5 and 3
+    value, low, high = stats.paired_difference(a, b)
+    assert (value, low, high) == (-1, -4, 6)
+    assert stats.paired_bootstrap(a, b)[0] == 2
+    assert stats.paired_difference([INF, INF], [1.0, INF]) == (INF, 0, INF)
+    assert stats.paired_difference([INF, 1.0], [1.0, INF])[0] == 0  # each side failed once
+
+
 def test_reduction():
     assert stats.paired_bootstrap([2.0] * 5, [10.0] * 5, "reduction") == pytest.approx((0.8,) * 3)
 

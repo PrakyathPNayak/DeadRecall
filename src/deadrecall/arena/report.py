@@ -19,7 +19,7 @@ from typing import Any
 import yaml
 
 from deadrecall.arena import metrics, stats
-from deadrecall.arena.config import grid, run_dir
+from deadrecall.arena.config import grid, is_extra, methods_in, run_dir
 from deadrecall.arena.runner import MAX_PROCESSES, import_all, parallel, write_json
 from deadrecall.arena.scoring import failed_score, score_run
 
@@ -70,9 +70,10 @@ def summarise(exp: dict[str, Any], scores: dict[Key, dict[str, Any]]) -> list[di
     seeds, rows = [int(s) for s in exp["seeds"]], []
     for condition in exp["conditions"]:
         base = [scores[condition, exp["baseline"], s]["ate"] for s in seeds]
-        for method in exp["methods"]:
+        for method in methods_in(exp, condition):
             cell = [scores[condition, method, s] for s in seeds]
-            rows.append({"condition": condition, "method": method, **_cell(cell, base, seeds)})
+            head = {"condition": condition, "method": method, "extra": is_extra(exp, method)}
+            rows.append({**head, **_cell(cell, base, seeds)})
     return rows
 
 
@@ -102,6 +103,7 @@ def _cell(cell: list[dict[str, Any]], base: list[float], seeds: list[int]) -> di
         "final_median": stats.median([c["final_drift"] for c in cell]),
         "failures": failures,
         "failure_interval": stats.rate_interval(failures, len(cell)),
+        "difference": stats.paired_difference(ate, base),
         "reduction": stats.paired_bootstrap(ate, base, "reduction"),
         "rpe": {
             d: stats.median([c["rpe"][d] for c in cell])
@@ -135,6 +137,19 @@ def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{100 * x:.0f}%" if math.isfinite(x) else str(x)
 
 
+def _name(row: dict[str, Any]) -> str:
+    return f"{row['method']} *(extra)*" if row["extra"] else row["method"]
+
+
+def _pairs(scores: dict[Key, dict[str, Any]]) -> str:
+    counts = {}
+    for (condition, *_), s in scores.items():
+        if s["calibration"]:
+            c = s["calibration"]
+            counts[condition] = f"{condition} {c['same_pairs']}/{c['different_pairs']}"
+    return ", ".join(counts.values()) or "none used"
+
+
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
     lines = [header, ["---"] * len(header), *rows]
     return ["| " + " | ".join(line) + " |" for line in lines] + [""]
@@ -155,6 +170,7 @@ def render(
         "",
         f"- Commit `{source.get('commit')}`, {state[source.get('dirty')]}. {attempt}",
         f"- {len(seeds)} paired seeds, {first}. Baseline: `{exp['baseline']}`.",
+        f"- Appearance calibration pairs, same/different place: {_pairs(scores)}.",
         f"- Configurations tried per method beforehand: {exp.get('tuning', 'not recorded')}.",
         "",
         "## Trajectory",
@@ -162,20 +178,27 @@ def render(
         "Position RMSE in metres, not aligned: the start pose is known. A crashed run has error",
         "`inf` and is included everywhere. Failure means worse than the baseline on the same seed.",
         "Brackets are 95% intervals: bootstrap over seeds, exact binomial for the failure rate.",
+        "Paired difference is the median over seeds of method minus baseline on the same seed;",
+        "negative is better. Error removed compares the two medians, as H1 does.",
+        "Rows marked *(extra)* are diagnostics: they cannot replace a main row in any verdict.",
         "",
     ]
     out += _table(
         ["Condition", "Method", "Median", "p95", "Worst (seed)", "Failure rate", "Crashed",
-         "Error removed vs baseline", "Median final drift", "Relative error 10/50/100 m"],
+         "Paired difference, m", "Error removed", "Median final drift",
+         "Relative error 10/50/100 m"],
         [
             [
                 r["condition"],
-                r["method"],
+                _name(r),
                 f"{_n(r['ate_median'])} [{', '.join(map(_n, r['ate_interval']))}]",
                 _n(r["ate_p95"]),
                 f"{_n(r['ate_worst'])} ({r['worst_seed']})",
                 f"{r['failures']}/{r['runs']} [{', '.join(map(_pct, r['failure_interval']))}]",
                 str(r["crashed"]),
+                "-"
+                if r["method"] == exp["baseline"]
+                else f"{_n(r['difference'][0])} [{', '.join(map(_n, r['difference'][1:]))}]",
                 "-"
                 if r["method"] == exp["baseline"]
                 else f"{_pct(r['reduction'][0])} [{', '.join(map(_pct, r['reduction'][1:]))}]",
@@ -203,7 +226,7 @@ def render(
         [
             [
                 r["condition"],
-                r["method"],
+                _name(r),
                 f"{_pct(r['coverage3'])} / {_pct(r['coverage2'])}",
                 _n(r["nees3"]["mean"]),
                 f"{_pct(r['nees3']['inside'])} / {_pct(r['nees3']['above'])}",
