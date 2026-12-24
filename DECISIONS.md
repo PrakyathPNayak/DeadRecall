@@ -1,0 +1,20 @@
+# Decisions
+
+Format: choice, reason, alternatives. Newest last.
+
+| # | Date | Choice | Reason | Alternatives |
+|---|---|---|---|---|
+| 1 | 2026-12-24 | 2D position plus heading | Section 13 default | 3D after Phase 3 |
+| 2 | 2026-12-24 | Python 3.12, NumPy 2.5, `gtsam` 4.3.0 stable, `hnswlib` 0.8.0 | All installed and smoke-tested here. `hnswlib` has no wheel and builds from source | `usearch` 2.26.6 (wheel resolves); `gtsam-develop` |
+| 3 | 2026-12-24 | `Fusion.update` takes a third argument, `StepContext` | Section 8's two-argument form gives F3/F4 no anchor ids or odometry factors, so they could not keep anchors as variables | Hidden state shared between memory and fusion |
+| 4 | 2026-12-24 | `Memory.query` returns raw cosine similarity as well as the key's own score | The appearance likelihood must be calibrated on cosine whatever key did the search | One score per key, calibrated per key |
+| 5 | 2026-12-24 | Data budget 20 GB, and lidar archives streamed | 44 GB free on a disk that is 90% full. Three archives are about 45 GB | Free up space; 60 GB as in the spec |
+| 6 | 2026-12-24 | NCLT sessions as in `configs/splits.yaml` | Chosen on season and archive size only | Random draw |
+| 7 | 2026-12-24 | NCLT weak setup = raw wheel speeds + MEMS IMU | The NCLT paper (section 4) says supplied odometry is an EKF over wheel encoders and the fibre-optic gyro | Supplied odometry, run as the strong setup |
+| 8 | 2026-12-24 | At most 4 subagents at once, tests run on 4 workers | 12 threads and 17 GB RAM, about 7 GB of it free | 5 at once, as the spec allows |
+| 9 | 2026-12-24 | Makefile uses no variables or `.PHONY` | The user's shell aliases `make` to `just`; the file must work under both | GNU-only Makefile |
+
+## Known limits to carry into the report
+
+- NCLT ground truth is a SLAM graph whose factors include the supplied odometry, so errors in the
+  strong setup are not independent of the ground truth.

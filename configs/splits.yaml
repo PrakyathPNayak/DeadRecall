@@ -1,0 +1,18 @@
+# Fixed before the first run on any of this data. Changes need an entry in DECISIONS.md.
+# Rule: nothing may be tuned, fitted, plotted or eyeballed on a `heldout` item before the freeze.
+
+simulation:
+  # Seeds are paired: every method sees the same worlds.
+  calibration: [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009]  # fit appearance ratio
+  tuning:      {start: 1000, count: 20}   # development, screening, parameter search
+  heldout:     {start: 2000, count: 40}   # finalists only, once
+
+nclt:
+  # Chosen on season and archive size alone, before looking at any trajectory or result.
+  # 2012-03-31 is excluded: its lidar archive is listed at 95 GB.
+  # 2013-01-10 is excluded: a short session (3 GB), not comparable in length.
+  calibration: ["2012-02-04"]                               # fit descriptors and appearance ratio
+  tuning:      ["2012-01-22", "2012-03-25", "2012-09-28"]
+  heldout:     ["2012-05-11", "2012-08-04", "2012-11-04", "2013-04-05"]
+
+grandtour: {}   # optional, only after Phase 4 passes
