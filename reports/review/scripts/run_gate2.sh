@@ -27,3 +27,4 @@ uv run python $here/gate_rescore.py read "$prior" "$rows/gate2_prior_map.jsonl"
   done; } > $out/gate2_replay.txt 2>&1
 { header; echo "rule 6, on the first gate's seeds"
   for c in alias10_novel10 alias40_novel30; do uv run python $here/gate_replay.py "$first" $c gated_step,gated,gated_true; done; } > $out/gate2_rule6.txt 2>&1
+{ header; uv run python $here/gate2_details.py "$online" "$rows/gate2_online.jsonl"; } > $out/gate2_details.txt 2>&1
