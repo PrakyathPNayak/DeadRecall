@@ -1,6 +1,6 @@
 #!/bin/sh
-# Every number in reports/review/phase1_gate3.md. Three processes, about 25 minutes:
-#     sh reports/review/scripts/run_gate3.sh <phase1 worktree's runs folder> <first gate's runs folder> <folder for the rows>
+# Every number in reports/review/phase1_gate3.md. Three processes, about 30 minutes:
+#     sh reports/review/scripts/run_gate3.sh <phase1 worktree's runs folder> <first gate's runs folder> <folder for the rows> <F2's development rows, f2.jsonl>
 # Reads the runs folders and never writes to them.
 runs=$1 first=$2 rows=$3
 cd "$(dirname "$0")/../../.." || exit 1
@@ -27,3 +27,5 @@ uv run python $here/gate_rescore.py read "$prior" "$rows/gate3_prior_map.jsonl"
       f2 online "$first/phase1_online/$g1" $c 1000 same,own,nomerge,mean
       f2 online "$runs/phase1b_online/20261225T032343_467f1a9" $c 1100 same,own,nomerge,mean
   done; } > $out/gate3_online_variants.txt 2>&1
+{ header; uv run python $here/gate3_luck.py "$rows/gate2_online.jsonl" "$rows/gate3_online.jsonl" "$4"; } > $out/gate3_luck.txt 2>&1
+{ header; uv run python $here/gate3_rewrite.py "$online" alias01_novel00,alias04_novel10,alias10_novel10,alias40_novel30; } > $out/gate3_rewrite.txt 2>&1
