@@ -1,6 +1,6 @@
 """Pilots B and C: recall of position-aware keys when the query position has drifted.
 
-    uv run python experiments/pilot_b.py run runs/pilot_b            # about a minute, 3 processes
+    uv run python experiments/pilot_b.py run runs/pilot_b            # about 3 minutes, 3 processes
     uv run python experiments/pilot_b.py table runs/pilot_b
     uv run python experiments/pilot_b.py noise 0.05                  # K0 recall@1 on seed 900
 """

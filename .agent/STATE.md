@@ -1,22 +1,20 @@
 # State
 
-**Updated:** 2026-12-24. Paused early in Phase 1 because the usage limit was reached.
+**Updated:** 2026-12-24, during Phase 1. Integration branch: `phase1`.
 
 ## Now
-Phase 0 is complete. The four Phase 1 builders were started, then stopped before finishing.
-Any partial work is unreviewed, in `.claude/worktrees/agent-*` (check `git -C <worktree> status`).
-Nothing from them is merged and no experiment has been run.
+- Memory: done and tested (exact index, K0-K5, M0, encodings). Pilots B and C reproduced, see
+  `reports/PILOTS_BC.md`.
+- World, estimator and arena are building in their own worktrees.
 
 ## Next
-1. Start world, memory, estimator and arena again (agent types of those names now exist), each on
-   its Phase 1 part in PHASE1.md. Branch from current `main`, which now includes K5 in IDEAS.md.
-2. Review and merge world, memory and estimator, then have arena run the gate experiment.
-3. Skeptic: review the contracts (no second look yet), adversarial tests, then an independent
-   re-run of the gate table.
-4. Lead: check the gate, update this file, and give the human the numbers.
+1. Review and merge those three into `phase1`, then run the gate experiment (Pilot A).
+2. Skeptic: review the contracts (no second look yet), adversarial tests, then an independent
+   re-run of the gate table and of Pilot B.
+3. Lead: check the gate, move `main`, update this file, and give the human the numbers.
 
 ## Blocked
-Usage limit. Watch the disk too: 44 GB free (see `configs/data/storage.yaml`).
+Nothing. Watch the disk: 38 GB free (see `configs/data/storage.yaml`).
 
 ## How to resume
 Read PROJECT.md, DECISIONS.md, IDEAS.md and PHASE1.md. `uv sync`, then `make check`.

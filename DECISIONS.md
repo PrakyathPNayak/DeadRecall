@@ -14,6 +14,10 @@ Format: choice, reason, alternatives. Newest last.
 | 8 | 2026-12-24 | At most 4 subagents at once, tests run on 4 workers | 12 threads and 17 GB RAM, about 7 GB of it free | 5 at once, as the spec allows |
 | 9 | 2026-12-24 | Makefile uses no variables or `.PHONY` | The user's shell aliases `make` to `just`; the file must work under both | GNU-only Makefile |
 | 10 | 2026-12-24 | Add K5 (uncertainty gate, then appearance) to the key axis | 1912.12367 already does this; without it K3 could win against too weak a field. H2 is unchanged and K3 against K5 is reported beside it | Leave the key axis as specified |
+| 11 | 2026-12-24 | The lead finished the Phase 1 memory part | The memory agent was stopped with a sound draft; only tests were missing | Restart the agent |
+| 12 | 2026-12-24 | K4 has two forms, distance and expected kernel | The second uses the same uncertainty as K3, so K3 is compared with an equally informed baseline | Distance only, as in the pilot |
+| 13 | 2026-12-24 | Fourier noise floor taken as `1/sqrt(2m)` | Derived and measured: standard deviation is `(1 - k^2)/sqrt(2m)`. The spec's `1/sqrt(m)` is 1.4 times too high | |
+| 14 | 2026-12-24 | Integration happens on branch `phase1` | The lead works in a separate worktree; `main` moves when the gate is settled | Commit to `main` directly |
 
 ## Known limits to carry into the report
 

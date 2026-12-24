@@ -6,12 +6,12 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 
 | Id | Idea | Phase | Status | Verdict |
 |---|---|---|---|---|
-| K0 | Appearance only | 1 | todo | |
-| K1 | Classic sinusoidal, map-normalised | 2 | todo | |
-| K2 | Fixed metric scale | 2 | todo | |
-| K3 | K2 with uncertainty attenuation | 2 | todo | |
-| K4 | K0 search, then position re-rank | 2 | todo | |
-| K5 | Uncertainty gate on position, then K0 search inside it | 2 | todo | |
+| K0 | Appearance only | 1 | built |  |
+| K1 | Classic sinusoidal, map-normalised | 2 | built | Fails under drift and map growth, as expected (pilot_b) |
+| K2 | Fixed metric scale | 2 | built | Fails under drift (pilot_b) |
+| K3 | K2 with uncertainty attenuation | 2 | built | Behind K4 and K5 at every drift, untuned (pilot_b) |
+| K4 | K0 search, then position re-rank | 2 | built | Expected-kernel form is the most robust so far (pilot_b) |
+| K5 | Uncertainty gate on position, then K0 search inside it | 2 | built | Best with an honest covariance, worst with an overconfident one (pilot_b) |
 | D0 | Top-1 | 1 | todo | |
 | D1 | Weighted mean | 1 | todo | |
 | D2 | Phase decoding | 2 | todo | |
@@ -21,7 +21,7 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | F2 | Particle filter | 2 | todo | |
 | F3 | Sliding-window factor graph with EM | 3 | todo | |
 | F4 | Factor graph with max-mixture | 3 | todo | |
-| M0 | Never corrected | 1 | todo | |
+| M0 | Never corrected | 1 | built |  |
 | M1 | Delete and re-insert | 2 | todo | |
 | M2 | Periodic rebuild | 2 | todo | |
 | M3 | Submap-local, query moved | 2 | todo | |
