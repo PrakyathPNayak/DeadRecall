@@ -94,7 +94,7 @@ def table(path):
         for m in ONLINE_MAIN + sorted(set(by) - set(ONLINE_MAIN)):
             runs = by[m]
             seeds = sorted(runs)
-            assert seeds == list(range(1000, 1020))
+            assert len(seeds) == 20 and seeds == list(range(seeds[0], seeds[0] + 20)) and seeds == sorted(base)
             x = np.array([runs[s]["rms"] for s in seeds])
             g = x - np.array([base[s]["rms"] for s in seeds])
             boot = np.median(g[rng.integers(0, 20, (10000, 20))], axis=1)
