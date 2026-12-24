@@ -74,6 +74,16 @@ Rule 6 is settled on the tuning seeds: `reports/GATE1_DIAGNOSIS.md`, "Gated top-
 **Known risk, seen beforehand:** on the estimator's toy loop the rule is safe but timid. Lap-2 median
 over 40 seeds is 14.5 m, against 8.8 m for the plain rule and 15.1 m for dead reckoning.
 
+### Third gate, rules fixed before any F2 code (lead, 2026-12-25)
+The second gate failed on rule 4 (`reports/GATE2.md`). The same worlds and main rows, plus F2, on new
+seeds `gate3` (1200-1219), run once. F2 may be developed on `tuning` and `gate2` seeds only, and the
+number of configurations tried is reported. Rules 1 to 5 and 7 of the second gate apply to F2 in place of
+the mixture row, and:
+8. x10 and x40: F2 fails on fewer seeds than F1 (`max_null: 0.5`) on the same seeds.
+**There is no fourth gate.** Each try adds a chance of passing by luck, so if this fails, Phase 1 closes
+with that as its result: retrieval helps up to the alias level where the rules hold, and not beyond.
+All three gates are reported.
+
 ## Simulator requirements
 - `SensorLog` and `GroundTruth` are saved as two files by `world/io.py`:
   `save_log`, `load_log`, `save_truth`, `load_truth`. The log must not leak truth through names,

@@ -23,6 +23,7 @@ from deadrecall.contracts import (
     StepContext,
     compose,
     inverse,
+    wrap_angle,
 )
 
 START_VAR = 1e-9  # the start pose is known; not exactly zero, so it stays invertible
@@ -157,8 +158,17 @@ def _frozen(pose: np.ndarray) -> np.ndarray:
 
 
 def _best(belief: Belief) -> tuple[np.ndarray, np.ndarray]:
-    """The heaviest component is the reported estimate."""
-    return np.array(belief.means[belief.best], float), np.array(belief.covs[belief.best], float)
+    """The heaviest component is the reported pose. Its covariance covers the other components too:
+    it is the belief's second moment about the reported pose. A filter that is torn between two
+    places must not report the confidence of one of them."""
+    pose = np.array(belief.means[belief.best], float)
+    if len(belief.weights) == 1:
+        return pose, np.array(belief.covs[belief.best], float)
+    off = np.array(belief.means - pose)
+    off[:, 2] = wrap_angle(off[:, 2])
+    w = belief.weights / belief.weights.sum()
+    cov = np.einsum("h,hij->ij", w, belief.covs) + np.einsum("h,hi,hj->ij", w, off, off)
+    return pose, 0.5 * (cov + cov.T)
 
 
 def _summary(measurement: Belief) -> dict:

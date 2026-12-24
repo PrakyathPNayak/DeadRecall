@@ -32,6 +32,9 @@ Format: choice, reason, alternatives. Newest last.
 | 26 | 2026-12-25 | Second gate on unseen seeds 1100-1119, with written pass rules | Seeds 1000-1019 have been studied closely | Reuse them; use held-out seeds |
 | 27 | 2026-12-25 | Coverage is reported as mean and worst seed | A median over seeds hid a seed covered 9% of the time | Median |
 | 28 | 2026-12-25 | The second Phase 1 gate **failed** on rule 4, coverage at x40 (80%, needed 85%). F2 comes next | The rules were written before the run and are not relaxed after it (`reports/GATE2.md`) | Pass it because six of seven rules hold |
+| 29 | 2026-12-25 | F2 starts as a Gaussian sum, not particles | `Belief` and `wheel_gyro` already carry several components; particles need the gyro bias sampled | Particle filter, as PROJECT.md lists; still open if the sum is not enough |
+| 30 | 2026-12-25 | With several hypotheses, the reported pose is the heaviest one and its covariance is the whole belief's second moment about it | Otherwise coverage judges one branch and ignores the doubt. Single-Gaussian results do not change | Covariance of the heaviest branch; mixture mean, a place where the robot may never have been |
+| 31 | 2026-12-25 | A third gate on seeds 1200-1219 is the last one | Repeating gates until one passes is not a test | No limit |
 
 ## Known limits to carry into the report
 

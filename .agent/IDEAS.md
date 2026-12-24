@@ -18,7 +18,7 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | D3 | Gaussian mixture + null | 1 | built | |
 | F0 | Gated EKF | 1 | built | |
 | F1 | Probabilistic-association EKF | 1 | built | |
-| F2 | Particle filter | 2 | todo | |
+| F2 | Several hypotheses: Gaussian sum (`F2`), particles if that is not enough | 1 | todo | |
 | F3 | Sliding-window factor graph with EM | 3 | todo | |
 | F4 | Factor graph with max-mixture | 3 | todo | |
 | M0 | Never corrected | 1 | built |  |
@@ -33,6 +33,16 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | W6 | Tail rescue | 3 | todo | |
 
 ## Added ideas
+
+**F2, several hypotheses instead of one Gaussian (lead, 2026-12-25; brought forward because gate 2
+failed).** PROJECT.md lists F2 as a particle filter. We start with a sum of Gaussians, because `Belief` and
+`wheel_gyro` already carry several components with their own heading and bias covariance, while
+particles would need the unmodelled gyro bias sampled. Each doubtful match opens a branch and "none of
+these" keeps the old one; branches are weighed by later observations, merged and pruned. Hypothesis:
+F1 fails at x40 because it must accept or refuse each match at once. Delaying that choice should raise
+coverage and lower the failure rate there. It is killed if, on fresh seeds, F2 has no fewer failures
+than F1 at x10 and x40, or if its coverage at x40 is still under 85%. Expected weak point: successive
+observations of one look-alike are not independent, so a wrong branch can collect evidence many times.
 
 **K5, uncertainty-gated appearance search (lead, 2026-12-24).** Keep only entries within a
 Mahalanobis gate of the prior, using prior plus entry covariance, then rank those by appearance.
