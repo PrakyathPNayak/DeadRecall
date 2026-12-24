@@ -80,7 +80,7 @@ def job(a):
 
 
 if __name__ == "__main__":
-    with Pool(3) as p:
+    with Pool(int(os.environ.get("PROCESSES", "1"))) as p:
         r = np.concatenate(p.map(job, WORLDS.items(), 1))
     print(f"k = {K}. claimed = mean of the best responsibility when it is above 0.5; right = how often it was")
     print("alias map       std  prior       share>0.5  claimed  right | wrong and >0.9 sure")

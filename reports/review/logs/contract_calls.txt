@@ -1,0 +1,6 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/contract_calls.py
+C4: one lap, time origin 0e+00 s: heading sd 0.076 rad
+C4: one lap, time origin 1e+09 s: heading sd 34.035 rad
+C8: F0, intersection keeps the prior: accepted False, null_weight 0.0
+C8: F1, null has almost everything: accepted True, null_weight 0.9999999

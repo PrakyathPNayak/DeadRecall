@@ -1,0 +1,6 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/covariance_frames.py
+delta [19.27  1.27  1.57]
+true sd in x, y:             [1.308 0.3  ]
+GTSAM, covariance as given:  [0.3   1.308]
+GTSAM, rotated first:        [1.308 0.3  ]

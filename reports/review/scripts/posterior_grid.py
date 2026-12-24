@@ -61,7 +61,7 @@ if __name__ == "__main__":
     print("   std   L     pi0   exact   code   null odds too high by")
     for pi0 in (0.1, 0.01, 0.3):
         for std in (0.3, 1.0, 3.0, 10.0):
-            for L in (1, 35, 1000):
+            for L in (1, 8, 35, 1000):
                 _, e = exact([(0, 0)], [L], std, pi0)
                 _, c = code([(0, 0)], [L], std, pi0)
                 print(f"  {std:4.1f} {L:5d}  {pi0:5.2f}  {e:6.3f} {c:6.3f}   x{c/(1-c)/(e/(1-e)):.2f}")

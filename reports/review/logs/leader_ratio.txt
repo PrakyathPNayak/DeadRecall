@@ -1,0 +1,5 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/leader_ratio.py
+x1: mean ratio on a wrong place, best of 1, 4, up to 12 looks: 0.00 0.00 0.00 | ratio at a typical true match 896419
+x10: mean ratio on a wrong place, best of 1, 4, up to 12 looks: 0.98 0.98 0.98 | ratio at a typical true match 35
+x40: mean ratio on a wrong place, best of 1, 4, up to 12 looks: 1.01 1.02 1.02 | ratio at a typical true match 8

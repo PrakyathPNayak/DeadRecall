@@ -1,0 +1,5 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/ci_and_ekf.py
+CI: excess log det over a numerical minimum, worst of 2000: 1.4e-13; trace > 3 rule broken 0 times
+CI: largest amount by which the true covariance exceeds the claimed one: 0.0e+00 (0 is ideal)
+F1 'none' against 400k samples, 20 random mixtures: null weight off by at most 0.0016, mean by 0.005 sd, covariance by 0.005 of trace
