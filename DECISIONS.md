@@ -37,6 +37,7 @@ Format: choice, reason, alternatives. Newest last.
 | 31 | 2026-12-25 | A third gate on seeds 1200-1219 is the last one | Repeating gates until one passes is not a test | No limit |
 | 32 | 2026-12-25 | Paired differences get an exact order-statistic interval | At gate 2, rule 1 at x10 held with the bootstrap and not with the exact interval | Keep the bootstrap |
 | 33 | 2026-12-25 | F2's gate row is the first configuration tried: `look_length` 3 m, 30 branches | Nothing was tuned after it. 6 m did about as well, 1.5 m worse, counting every look much worse (20/40 failures at x40) | Pick the best of five |
+| 34 | 2026-12-25 | F2 goes to the third gate unchanged, although it is less exact on a surveyed map | Check on seeds 1000-1019, commit 56bbf95 (`runs/check_f2_prior_map`): 1.1 m against F1's 0.3 at x10, with 90% coverage (worst seed 76%); 1.0 against 0.6 at x40; no failures. Likely cause, untested: a match child is lighter than the null child, so a merge keeps the uncorrected pose | Change F2 after seeing this, and use up the last clean test on a new variant |
 
 ## Known limits to carry into the report
 
