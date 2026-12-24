@@ -1,0 +1,19 @@
+# Pilot B (position keys under drift) and Pilot C (map growth), PROJECT.md section 2.1.
+# The pilot did not record area, descriptor model or length scale. Those below are our choices.
+# `noise` was set so that K0 recall@1 is near the pilot's 0.64, on seed 900, before any other key ran.
+seeds: {start: 100, count: 10}
+world: {places: 6000, group: 300, side: 400.0, dim: 64, distinct: 0.35, noise: 0.0485}
+queries: 300
+k: 10
+radius: 3.0
+drift: [0, 5, 10, 20, 40]
+cov_std_ratio: [1.0, 0.25]     # reported / true std of the prior; 0.25 is an overconfident filter
+growth: [1.0, 1.05]            # Pilot C
+keys:
+  K0: {name: K0}
+  K1: {name: K1, weight: 0.5}
+  K2: {name: K2, weight: 0.5, length_scale: 5.0, m: 128}
+  K3: {name: K3, weight: 0.5, length_scale: 5.0, m: 128}
+  K4 nearest: {name: K4, shortlist: 50, rank: nearest}
+  K4 expected: {name: K4, shortlist: 50, rank: expected, weight: 0.5, length_scale: 5.0}
+  K5: {name: K5, gate: 0.99, pad: 1.5}

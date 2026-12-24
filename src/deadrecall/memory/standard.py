@@ -105,6 +105,7 @@ class StandardMemory:
         else:
             scores = np.asarray(scores, float)
             order = np.lexsort((found.ids, -scores))[:k]
+            order = order[scores[order] > -np.inf]
         return Candidates(
             ids=found.ids[order],
             scores=scores[order],

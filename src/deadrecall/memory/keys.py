@@ -1,10 +1,7 @@
 """Keys: what is stored in the index, what is searched for, and an optional re-ranking.
 
-A new key is a new module with a ``Key`` subclass registered on the ``key`` axis. How K1-K4 fit:
-
-* K1, K2, K3: ``encode_entry`` returns ``[a * appearance, b * phi(pose[:2])]``; ``encode_query``
-  does the same from the prior (K3 with ``encoding.encode_uncertain``).
-* K4: K0's vectors, ``n_fetch`` returns 50, and ``rescore`` adds a position term.
+A new key is a new module with a ``Key`` subclass registered on the ``key`` axis. K1-K5 are in
+``position_keys``: K1-K3 store a joint vector, K4 and K5 store K0's and use ``rescore``.
 
 Frames. ``pose`` and ``prior`` are always in the *same* frame, but the update policy chooses which:
 the world for M0-M2, the submap for M3. A key must not assume the world frame.
@@ -38,7 +35,10 @@ class Key(ABC):
     def rescore(
         self, candidates: Candidates, appearance: np.ndarray, prior: Belief
     ) -> np.ndarray | None:
-        """New ranking scores for the fetched entries (world frame), or None to keep the order."""
+        """New ranking scores for the fetched entries (world frame), or None to keep the order.
+
+        A score of -inf drops the entry.
+        """
         return None
 
 
