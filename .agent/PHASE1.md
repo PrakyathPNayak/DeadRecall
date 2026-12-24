@@ -44,6 +44,10 @@ Keep `area` equal in D3 and F1, or the null odds are wrong.
 | D3 `place_prior` | `entry`, and `occupancy` as an extra row | `occupancy`, and `entry` as an extra row |
 | Extra rows | | D3+F1 and D0+F0 (0.99) with `none` |
 
+One more extra row in both modes: D3+F1 with k = 50 at x10 and x40, since the right place is often
+missing from the top 10 there. Trajectory error means RMS position error over time, unaligned.
+Worlds come from `configs/data/pilot_a.yaml`.
+
 The gate is judged on the main rows. Extra rows are diagnostics and cannot replace them.
 
 Responsibilities have one row per candidate for D0 and D3. A merged place puts its total on its

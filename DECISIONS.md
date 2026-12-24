@@ -21,6 +21,8 @@ Format: choice, reason, alternatives. Newest last.
 | 15 | 2026-12-24 | Appearance evidence is applied in the decoder only | Otherwise D3's weights and F1's responsibilities count it twice | Apply it in fusion |
 | 16 | 2026-12-24 | Gate settings: `none` and `entry` on a surveyed map, `ci` and `occupancy` online | Follows from who wrote the map and whether it is complete. Fixed before any gate run; the alternatives run as extra rows | One setting for both |
 | 17 | 2026-12-24 | Contract gaps for F3/F4 are left open until Phase 3 | F3 needs entry covariance relative to its submap, submap covariances, and a ratio per candidate. Phase 1 does not | Widen the contract now |
+| 18 | 2026-12-24 | Trajectory error is the RMS over time, unaligned | Standard definition; the start pose is known. The pilot did not say which it used | Mean or median over time |
+| 19 | 2026-12-24 | Gate keeps k = 10, with k = 50 as an extra row at x10 and x40 | Matches Pilot A. In a scratch check the top 10 held the right place 61% of the time at x10 and 21% at x40 | Raise k for every row |
 
 ## Known limits to carry into the report
 
@@ -28,3 +30,7 @@ Format: choice, reason, alternatives. Newest last.
   strong setup are not independent of the ground truth.
 - On toys, `inflate` does not keep the filter consistent, it only delays overconfidence. `ci` stays
   consistent but is conservative and less accurate.
+- `wheel_gyro` is a 3D approximation: mean NEES 2.1 to 3.9 (ideal 3), somewhat overconfident over
+  100 to 300 m. Bias and wheel scale are not in the state.
+- `fig8` places are discrete, so look-alikes are perfectly ambiguous. Real descriptors are not.
+- Tuning seed 1014 is a rare, valid draw (36 m of dead-reckoning error) and will set many worst cases.
