@@ -141,7 +141,7 @@ def margins(r, drifts):
 
 
 def main(what):
-    with Pool(3) as pool:
+    with Pool(int(os.environ.get("PROCESSES", "1"))) as pool:
         if what == "table":
             drifts = (0, 5, 10, 20, 40)
             for ratio in (1.0, 0.25):
