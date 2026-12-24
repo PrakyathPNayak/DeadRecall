@@ -2,6 +2,9 @@
 
 On the first lap nothing has been seen before, but look-alikes are already in memory. Believing
 them is the failure to avoid. This is a regression test on a toy, not a result.
+
+It checks medians only. The tail is not solved: on lap 2 of these seeds the worst D3 + F1 run with
+covariance intersection is about 64 m off, against 29 m for dead reckoning.
 """
 
 import numpy as np
