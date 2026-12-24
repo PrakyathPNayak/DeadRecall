@@ -1,0 +1,14 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/world_scan.py
+NEES mean over 400 seeds (sd 0.12), 40 start points around lap 2
+    10 m: median start 2.28, range 1.98 to 2.65; beyond the 95% bound: worst start 4.5%; starts above 3.9: 0%
+    50 m: median start 2.75, range 2.46 to 3.02; beyond the 95% bound: worst start 5.2%; starts above 3.9: 0%
+   100 m: median start 3.27, range 2.99 to 3.56; beyond the 95% bound: worst start 10.0%; starts above 3.9: 0%
+   150 m: median start 3.58, range 2.97 to 4.17; beyond the 95% bound: worst start 15.0%; starts above 3.9: 24%
+   200 m: median start 3.28, range 2.60 to 4.62; beyond the 95% bound: worst start 18.5%; starts above 3.9: 32%
+   250 m: median start 2.98, range 2.37 to 4.87; beyond the 95% bound: worst start 19.5%; starts above 3.9: 24%
+   300 m: median start 2.79, range 2.29 to 4.49; beyond the 95% bound: worst start 17.2%; starts above 3.9: 20%
+   400 m: median start 2.79, range 2.45 to 3.20; beyond the 95% bound: worst start 7.5%; starts above 3.9: 0%
+filter, independent fix every 20 m: mean NEES 3.14, worst time 3.63, beyond 95%: 5.8% (ideal 5%), worst time 10.8%
+filter, independent fix every 100 m: mean NEES 3.11, worst time 3.63, beyond 95%: 6.0% (ideal 5%), worst time 9.8%
+filter, independent fix every 250 m: mean NEES 2.87, worst time 3.35, beyond 95%: 4.0% (ideal 5%), worst time 7.0%

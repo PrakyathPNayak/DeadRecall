@@ -19,6 +19,7 @@ one posterior_after_fix_k50 posterior_after_fix.py 50
 one posterior_calibration_k10 posterior_calibration.py 10
 one leader_ratio leader_ratio.py
 one covariance_frames covariance_frames.py
+one contract_calls contract_calls.py
 one world_check world_check.py
 one world_scan world_scan.py
 for part in table regimes road why tuned0 tuned1 tuned2 tuned3 tuned4; do

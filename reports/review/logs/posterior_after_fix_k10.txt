@@ -1,0 +1,64 @@
+commit fa206d4, src clean: yes
+command: uv run python reports/review/scripts/posterior_after_fix.py 10
+k = 10
+alias map       sd  prior      | mean claim  exact |  over  under | claims > 0.5: share, mean, right
+x4    complete  0.5  occupancy  |   0.885    0.894 |  0.0%   0.0% |  89.6%  0.99  1.00
+x4    complete  0.5  entry      |   0.889    0.895 |  0.0%   0.0% |  89.6%  0.99  1.00
+x4    complete  1.0  occupancy  |   0.878    0.891 |  0.0%   0.4% |  89.6%  0.98  1.00
+x4    complete  1.0  entry      |   0.885    0.895 |  0.0%   0.0% |  89.6%  0.99  1.00
+x4    complete  3.0  occupancy  |   0.795    0.807 |  0.0%   1.2% |  87.1%  0.90  1.00
+x4    complete  3.0  entry      |   0.825    0.885 |  0.0%  13.3% |  87.9%  0.93  1.00
+x4    complete  5.0  occupancy  |   0.708    0.706 |  1.2%   0.4% |  82.1%  0.83  1.00
+x4    complete  5.0  entry      |   0.761    0.878 |  0.0%  36.7% |  85.4%  0.87  1.00
+x4    complete 10.0  occupancy  |   0.447    0.411 | 11.7%   0.8% |  55.0%  0.63  1.00
+x4    complete 10.0  entry      |   0.535    0.809 |  0.0%  85.8% |  66.2%  0.70  0.98
+x4    partial   0.5  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   0.5  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   1.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   1.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   3.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   3.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   5.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial   5.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x4    partial  10.0  occupancy  |   0.015    0.011 |  1.2%   0.0% |   0.4%  0.52  0.00
+x4    partial  10.0  entry      |   0.060    0.082 |  0.0%   6.7% |   6.7%  0.77  0.00
+x10   complete  0.5  occupancy  |   0.648    0.667 |  0.0%   0.0% |  67.1%  0.97  1.00
+x10   complete  0.5  entry      |   0.644    0.670 |  0.0%   0.0% |  67.1%  0.96  1.00
+x10   complete  1.0  occupancy  |   0.635    0.660 |  0.0%   1.2% |  67.1%  0.95  1.00
+x10   complete  1.0  entry      |   0.630    0.669 |  0.0%   5.4% |  67.1%  0.94  1.00
+x10   complete  3.0  occupancy  |   0.510    0.529 |  0.0%   3.8% |  60.8%  0.80  1.00
+x10   complete  3.0  entry      |   0.495    0.652 |  0.0%  65.0% |  61.7%  0.78  1.00
+x10   complete  5.0  occupancy  |   0.402    0.401 |  0.8%   0.0% |  51.7%  0.68  1.00
+x10   complete  5.0  entry      |   0.383    0.624 |  0.4%  65.4% |  48.8%  0.66  1.00
+x10   complete 10.0  occupancy  |   0.206    0.178 |  2.9%   0.0% |   1.7%  0.51  1.00
+x10   complete 10.0  entry      |   0.190    0.547 |  0.0%  69.6% |   0.8%  0.51  1.00
+x10   partial   0.5  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   0.5  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   1.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   1.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   3.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   3.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x10   partial   5.0  occupancy  |   0.002    0.001 |  0.0%   0.0% |   0.0%
+x10   partial   5.0  entry      |   0.005    0.014 |  0.0%   1.7% |   0.4%  0.68  0.00
+x10   partial  10.0  occupancy  |   0.019    0.015 |  0.4%   0.0% |   0.0%
+x10   partial  10.0  entry      |   0.047    0.130 |  0.0%  18.3% |   3.3%  0.74  0.00
+x40   complete  0.5  occupancy  |   0.172    0.167 |  3.8%   0.0% |  18.3%  0.90  0.93
+x40   complete  0.5  entry      |   0.169    0.170 |  3.8%   1.7% |  17.9%  0.90  0.95
+x40   complete  1.0  occupancy  |   0.167    0.165 |  5.4%   2.1% |  17.9%  0.87  0.95
+x40   complete  1.0  entry      |   0.163    0.172 |  4.2%   8.8% |  17.5%  0.86  0.98
+x40   complete  3.0  occupancy  |   0.138    0.124 |  9.2%   0.8% |  15.4%  0.71  0.81
+x40   complete  3.0  entry      |   0.132    0.163 |  4.2%  12.9% |  15.4%  0.68  0.81
+x40   complete  5.0  occupancy  |   0.120    0.091 | 12.5%   0.0% |   7.5%  0.55  0.83
+x40   complete  5.0  entry      |   0.112    0.160 |  4.2%  16.7% |   4.6%  0.54  0.91
+x40   complete 10.0  occupancy  |   0.062    0.043 |  1.7%   0.0% |   0.0%
+x40   complete 10.0  entry      |   0.057    0.134 |  0.0%  26.7% |   0.0%
+x40   partial   0.5  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x40   partial   0.5  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x40   partial   1.0  occupancy  |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x40   partial   1.0  entry      |   0.000    0.000 |  0.0%   0.0% |   0.0%
+x40   partial   3.0  occupancy  |   0.001    0.000 |  0.0%   0.0% |   0.0%
+x40   partial   3.0  entry      |   0.001    0.004 |  0.0%   0.8% |   0.0%
+x40   partial   5.0  occupancy  |   0.005    0.003 |  0.8%   0.0% |   0.4%  0.52  0.00
+x40   partial   5.0  entry      |   0.005    0.016 |  0.0%   2.5% |   0.4%  0.62  0.00
+x40   partial  10.0  occupancy  |   0.008    0.006 |  0.0%   0.0% |   0.0%
+x40   partial  10.0  entry      |   0.017    0.080 |  0.0%  17.1% |   0.4%  0.54  0.00
