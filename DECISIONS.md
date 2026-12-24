@@ -31,6 +31,7 @@ Format: choice, reason, alternatives. Newest last.
 | 25 | 2026-12-25 | F1 acts only if a match is more likely than not (`max_null=0.5`) | Wrong matches enter through updates that the filter itself mostly disbelieves. One half is a principle and was not tuned | Every 4th observation only, or no covariance intersection; both still fail often at x40 |
 | 26 | 2026-12-25 | Second gate on unseen seeds 1100-1119, with written pass rules | Seeds 1000-1019 have been studied closely | Reuse them; use held-out seeds |
 | 27 | 2026-12-25 | Coverage is reported as mean and worst seed | A median over seeds hid a seed covered 9% of the time | Median |
+| 28 | 2026-12-25 | The second Phase 1 gate **failed** on rule 4, coverage at x40 (80%, needed 85%). F2 comes next | The rules were written before the run and are not relaxed after it (`reports/GATE2.md`) | Pass it because six of seven rules hold |
 
 ## Known limits to carry into the report
 
