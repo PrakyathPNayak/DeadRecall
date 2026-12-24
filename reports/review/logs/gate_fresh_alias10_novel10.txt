@@ -1,0 +1,7 @@
+commit e2e7269, src clean: yes
+fresh seeds 4100-4119
+alias10_novel10, 20 seeds. dead reckoning median 11.2 m
+  same       median    8.1  worst   77.4  worse than dead reckoning  45% | heading sd at the end, median   0.26 rad | heading variance added by updates, median  +0.048 | inside the 95% region, mean  92% | position sd    5.9 m
+  oracle     median    5.7  worst   11.6  worse than dead reckoning  10% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.012 | inside the 95% region, mean  98% | position sd    5.9 m
+  sure       median    6.0  worst   24.8  worse than dead reckoning  15% | heading sd at the end, median   0.11 rad | heading variance added by updates, median  -0.011 | inside the 95% region, mean  95% | position sd    5.9 m
+  thin       median    5.6  worst   11.0  worse than dead reckoning   0% | heading sd at the end, median   0.10 rad | heading variance added by updates, median  -0.011 | inside the 95% region, mean  98% | position sd    6.1 m

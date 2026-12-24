@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every number in reports/review/phase1_gate.md. Three processes, about 30 minutes:
+# Every number in reports/review/phase1_gate.md. Three processes, about 12 minutes:
 #     sh reports/review/scripts/run_gate.sh <arena runs folder> <folder for the rows>
 # Reads the runs folder and never writes to it.
 runs=$1 rows=$2
@@ -27,3 +27,6 @@ done
 for c in alias01_novel00 alias04_novel10; do
     { header; uv run python $here/gate_replay.py "$online" $c same,sure,oracle; } > $out/gate_replay_$c.txt 2>&1
 done
+{ header
+  for c in alias01_novel00 alias04_novel10 alias40_novel30; do uv run python $here/gate_replay.py "$online" $c step; done
+  uv run python $here/gate_replay.py "$online" alias10_novel10 step,nudge; } > $out/gate_steps.txt 2>&1

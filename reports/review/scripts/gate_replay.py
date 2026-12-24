@@ -6,6 +6,9 @@
 Own code: odometry, retrieval, merging, null odds, gating, intersection, moment matching, writing.
 Shared with src/: only the fitted appearance ratio. Variants:
   same       the gate's main row: occupancy prior, k = 10, covariance intersection
+  step       as same, but every step starts from the logged pose, covariance and memory, so that rounding
+             cannot build up; prints the largest one-step difference
+  nudge      as same, with 1e-9 m added to the pose at the first query; shows how fast rounding grows
   oracle     wrong candidates (over 3 m from the robot, by truth) are removed before decoding
   only_ci    as same, but the spread of the component means is left out of the heading variance
   no_pump    as same, but no update may raise the heading variance above the prior's
@@ -91,6 +94,9 @@ def run(job):
     when = log["t"][idx]
     x, P, done = np.zeros(3), 1e-9 * np.eye(3), 0
     X, C = np.zeros((n, 3)), np.zeros((n, 3, 3))
+    if variant == "step":
+        saved = [json.loads(s) for s in (d / "telemetry.jsonl").open()]
+        one = np.zeros((n, 3))
     pump = 0.0  # heading variance that updates really added, after any change the variant makes
     for i in range(n):
         cut = slice(done, idx[i] + 1)
@@ -153,6 +159,12 @@ def run(job):
                 pump += new[2, 2] - P[2, 2]
                 x, P = x + mean, (new + new.T) / 2
                 x[2] = wrap(x[2])
+        if variant == "nudge" and i == 0:
+            x = x + np.array([1e-9, 0, 0])
+        if variant == "step":
+            a, b = np.array(saved[i]["estimate"]), np.array(saved[i]["cov"])
+            one[i] = np.hypot(*(x - a)[:2]), abs(wrap(x[2] - a[2])), np.abs(P - b).max() / np.abs(b).max()
+            x, P = a, b
         X[i], C[i] = x, P
     err = np.hypot(*(X - true)[:, :2].T)
     e = X - true
@@ -160,7 +172,9 @@ def run(job):
     nees = np.einsum("ia,ia->i", e, np.linalg.solve(C, e[..., None])[..., 0])
     out = dict(seed=seed, rms=float(np.sqrt(np.mean(err**2))), pump=float(pump), cover=float(np.mean(nees[10:] <= 7.814727903251179)), sd=float(np.sqrt(C[-1][2, 2])),
                sd_pos=float(np.median(np.sqrt(np.trace(C[:, :2, :2], axis1=1, axis2=2)))))
-    if variant == "same" and seed < 2000:
+    if variant == "step":
+        out["one"] = one.max(0).tolist()
+    if variant in ("same", "nudge") and seed < 2000:
         logged = np.array([json.loads(s)["estimate"] for s in (d / "telemetry.jsonl").open()])
         gap = np.hypot(*(X - logged)[:, :2].T)
         out["gap"] = [float(gap[:n // 3].max()), float(gap.max()), float(np.sqrt(np.mean(np.sum((logged - true)[:, :2] ** 2, 1))))]
@@ -182,6 +196,9 @@ if __name__ == "__main__":
         print(f"  {v:10s} median {np.median(x):6.1f}  worst {x.max():6.1f}  worse than dead reckoning {np.mean([o['rms'] > base[o['seed']] for o in r]):4.0%}"
               f" | heading sd at the end, median {np.median([o['sd'] for o in r]):6.2f} rad | heading variance added by updates, median {np.median([o['pump'] for o in r]):+7.3f}"
               f" | inside the 95% region, mean {np.mean([o['cover'] for o in r]):4.0%} | position sd {np.median([o['sd_pos'] for o in r]):6.1f} m")
-        if v == "same" and start < 2000:
+        if v == "step":
+            print("     largest one-step difference over all steps and seeds: position %.1e m, heading %.1e rad, covariance %.1e relative"
+                  % tuple(np.max([o["one"] for o in r], axis=0)))
+        if v in ("same", "nudge") and start < 2000:
             for o in r:
                 print(f"     seed {o['seed']}: replay rms {o['rms']:7.2f}, logged {o['gap'][2]:7.2f}; largest gap on lap 1 {o['gap'][0]:.1e} m, ever {o['gap'][1]:.1e} m")

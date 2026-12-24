@@ -1,0 +1,101 @@
+commit e2e7269, src clean: yes
+
+alias01_novel00: 7 of 20 runs pass 10 m, 1 pass 30 m
+  heading variance gained on accepted steps where null leads, before 30 m: median +0.000, worst +0.00 rad^2
+  heading variance gained on accepted steps where a match leads, before 30 m: median -0.003, worst +0.00 rad^2
+  before 30 m, lap 1:  steps 23869, claimed 0.0, usable 12, retrieved 12
+    claim 0.00-0.05:  23869 steps, claimed  0.000  usable  0.001  retrieved  0.001
+  before 30 m, lap 2-3:  steps 47823, claimed 47771.6, usable 47823, retrieved 47823
+    claim 0.95-1.00:  47823 steps, claimed  0.999  usable  1.000  retrieved  1.000
+  before 10 m, lap 1:  steps 21899, claimed 0.0, usable 12, retrieved 12
+    claim 0.00-0.05:  21899 steps, claimed  0.000  usable  0.001  retrieved  0.001
+  before 10 m, lap 2-3:  steps 34918, claimed 34880.2, usable 34918, retrieved 34918
+    claim 0.95-1.00:  34918 steps, claimed  0.999  usable  1.000  retrieved  1.000
+
+alias04_novel10: 16 of 20 runs pass 10 m, 2 pass 30 m
+  heading variance gained on accepted steps where null leads, before 30 m: median +0.001, worst +0.09 rad^2
+  heading variance gained on accepted steps where a match leads, before 30 m: median -0.008, worst +1.22 rad^2
+  before 30 m, lap 1:  steps 23869, claimed 41.9, usable 4, retrieved 7
+    claim 0.00-0.05:  23707 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:     78 steps, claimed  0.121  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:     71 steps, claimed  0.346  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:     13 steps, claimed  0.586  usable  0.000  retrieved  0.000
+  before 30 m, lap 2-3:  steps 46553, claimed 34393.2, usable 39247, retrieved 39258
+    claim 0.00-0.05:   7488 steps, claimed  0.000  usable  0.036  retrieved  0.037
+    claim 0.05-0.20:     29 steps, claimed  0.110  usable  0.103  retrieved  0.103
+    claim 0.20-0.50:     44 steps, claimed  0.334  usable  0.159  retrieved  0.159
+    claim 0.50-0.80:   7469 steps, claimed  0.744  usable  0.997  retrieved  0.997
+    claim 0.80-0.95:  21661 steps, claimed  0.890  usable  1.000  retrieved  1.000
+    claim 0.95-1.00:   9862 steps, claimed  0.967  usable  1.000  retrieved  1.000
+  before 10 m, lap 1:  steps 21899, claimed 32.4, usable 4, retrieved 4
+    claim 0.00-0.05:  21772 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:     66 steps, claimed  0.121  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:     48 steps, claimed  0.344  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:     13 steps, claimed  0.586  usable  0.000  retrieved  0.000
+  before 10 m, lap 2-3:  steps 24362, claimed 18358.3, usable 20679, retrieved 20685
+    claim 0.00-0.05:   3789 steps, claimed  0.000  usable  0.035  retrieved  0.037
+    claim 0.05-0.20:     11 steps, claimed  0.093  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:     15 steps, claimed  0.331  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:   3127 steps, claimed  0.749  usable  1.000  retrieved  1.000
+    claim 0.80-0.95:  11485 steps, claimed  0.894  usable  1.000  retrieved  1.000
+    claim 0.95-1.00:   5935 steps, claimed  0.967  usable  1.000  retrieved  1.000
+
+alias10_novel10: 19 of 20 runs pass 10 m, 8 pass 30 m
+  heading variance gained on accepted steps where null leads, before 30 m: median +0.031, worst +2.15 rad^2
+  heading variance gained on accepted steps where a match leads, before 30 m: median +0.002, worst +0.44 rad^2
+  before 30 m, lap 1:  steps 23869, claimed 68.0, usable 0, retrieved 0
+    claim 0.00-0.05:  23564 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:    188 steps, claimed  0.106  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:    102 steps, claimed  0.324  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:     10 steps, claimed  0.594  usable  0.000  retrieved  0.000
+    claim 0.80-0.95:      5 steps, claimed  0.897  usable  0.000  retrieved  0.000
+  before 30 m, lap 2-3:  steps 40559, claimed 15361.0, usable 20399, retrieved 21312
+    claim 0.00-0.05:  18885 steps, claimed  0.001  usable  0.013  retrieved  0.051
+    claim 0.05-0.20:    826 steps, claimed  0.112  usable  0.115  retrieved  0.146
+    claim 0.20-0.50:   1936 steps, claimed  0.412  usable  0.754  retrieved  0.771
+    claim 0.50-0.80:   9223 steps, claimed  0.648  usable  0.981  retrieved  0.987
+    claim 0.80-0.95:   9391 steps, claimed  0.872  usable  0.987  retrieved  0.995
+    claim 0.95-1.00:    298 steps, claimed  0.982  usable  0.960  retrieved  0.963
+  before 10 m, lap 1:  steps 21257, claimed 47.6, usable 0, retrieved 0
+    claim 0.00-0.05:  21044 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:    127 steps, claimed  0.110  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:     81 steps, claimed  0.330  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:      4 steps, claimed  0.621  usable  0.000  retrieved  0.000
+    claim 0.80-0.95:      1 steps, claimed  0.948  usable  0.000  retrieved  0.000
+  before 10 m, lap 2-3:  steps 13588, claimed 5603.8, usable 7197, retrieved 7197
+    claim 0.00-0.05:   6156 steps, claimed  0.000  usable  0.011  retrieved  0.011
+    claim 0.05-0.20:    183 steps, claimed  0.105  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:    307 steps, claimed  0.406  usable  0.635  retrieved  0.635
+    claim 0.50-0.80:   2899 steps, claimed  0.658  usable  0.999  retrieved  0.999
+    claim 0.80-0.95:   3953 steps, claimed  0.876  usable  1.000  retrieved  1.000
+    claim 0.95-1.00:     90 steps, claimed  0.981  usable  0.989  retrieved  0.989
+
+alias40_novel30: 20 of 20 runs pass 10 m, 20 pass 30 m
+  heading variance gained on accepted steps where null leads, before 30 m: median +1.308, worst +29.60 rad^2
+  heading variance gained on accepted steps where a match leads, before 30 m: median +0.061, worst +2.19 rad^2
+  before 30 m, lap 1:  steps 21707, claimed 141.0, usable 4, retrieved 5
+    claim 0.00-0.05:  21211 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:    284 steps, claimed  0.103  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:    118 steps, claimed  0.343  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:     82 steps, claimed  0.636  usable  0.000  retrieved  0.000
+    claim 0.80-0.95:     12 steps, claimed  0.826  usable  0.000  retrieved  0.000
+  before 30 m, lap 2-3:  steps 8469, claimed 778.7, usable 1095, retrieved 1329
+    claim 0.00-0.05:   6408 steps, claimed  0.002  usable  0.037  retrieved  0.067
+    claim 0.05-0.20:    677 steps, claimed  0.113  usable  0.161  retrieved  0.179
+    claim 0.20-0.50:    723 steps, claimed  0.339  usable  0.383  retrieved  0.405
+    claim 0.50-0.80:    592 steps, claimed  0.649  usable  0.696  retrieved  0.720
+    claim 0.80-0.95:     68 steps, claimed  0.828  usable  0.868  retrieved  0.868
+    claim 0.95-1.00:      1 steps, claimed  0.995  usable  1.000  retrieved  1.000
+  before 10 m, lap 1:  steps 15529, claimed 56.1, usable 2, retrieved 2
+    claim 0.00-0.05:  15360 steps, claimed  0.000  usable  0.000  retrieved  0.000
+    claim 0.05-0.20:     81 steps, claimed  0.109  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:     42 steps, claimed  0.355  usable  0.000  retrieved  0.000
+    claim 0.50-0.80:     38 steps, claimed  0.636  usable  0.000  retrieved  0.000
+    claim 0.80-0.95:      8 steps, claimed  0.824  usable  0.000  retrieved  0.000
+  before 10 m, lap 2-3:  steps 1634, claimed 184.2, usable 234, retrieved 234
+    claim 0.00-0.05:   1243 steps, claimed  0.001  usable  0.023  retrieved  0.023
+    claim 0.05-0.20:     68 steps, claimed  0.119  usable  0.000  retrieved  0.000
+    claim 0.20-0.50:    128 steps, claimed  0.357  usable  0.359  retrieved  0.359
+    claim 0.50-0.80:    178 steps, claimed  0.647  usable  0.803  retrieved  0.803
+    claim 0.80-0.95:     16 steps, claimed  0.823  usable  1.000  retrieved  1.000
+    claim 0.95-1.00:      1 steps, claimed  0.995  usable  1.000  retrieved  1.000
