@@ -1,11 +1,15 @@
 """Why does the online mixture get lost? Exploratory, on tuning seeds: not a gate row.
 
-    uv run python experiments/diagnose_online.py <finished phase1_online run> <out.json>
+    uv run python experiments/diagnose_online.py <finished phase1_online run> <out.json> [1|2]
 
 Reuses the worlds, calibration and settings of the gate run and changes one thing at a time:
   as_run        nothing: must reproduce the gate row exactly
   quiet_lap1    memory is written but not queried during lap 1
   true_map      entries are stored at their true positions (oracle), so the map does not drift
+Second round, after neither of those prevented it. All ignore memory in lap 1:
+  quiet_none    quiet_lap1 with correlation "none" instead of "ci"
+  quiet_true_ci, quiet_true_none
+                quiet_lap1 on the true map: from lap 2 on, a correct and complete map
 """
 import json
 import os
@@ -23,7 +27,10 @@ from deadrecall.arena.loop import LoopSettings, Plugins, estimate  # noqa: E402
 from deadrecall.registry import build  # noqa: E402
 
 CONDITIONS = ("alias10_novel10", "alias40_novel30")
-VARIANTS = ("as_run", "quiet_lap1", "true_map")
+ROUNDS = {
+    "1": ("as_run", "quiet_lap1", "true_map"),
+    "2": ("quiet_none", "quiet_true_ci", "quiet_true_none"),
+}
 
 
 class Altered:
@@ -53,12 +60,15 @@ def one(job):
     log, truth = adapters.load_log(d / "log.npz"), adapters.load_truth(d / "truth.npz")
     true = truth.poses[log.obs_index]
     model = calibration.fit(config["appearance"], Path(root) / "calibration" / f"{condition}.npz")
+    fusion = dict(config["fusion"])
+    if variant.endswith("none"):
+        fusion["correlation"] = "none"
     memory = Altered(build("memory", config["memory"]),
-                     log.t[-1] / 3 if variant == "quiet_lap1" else -np.inf,
-                     true if variant == "true_map" else None)
+                     log.t[-1] / 3 if "quiet" in variant else -np.inf,
+                     true if "true" in variant else None)
     plugins = Plugins(*(adapters.make_proprio(config["proprio"], log) for _ in range(2)), memory,
                       build("decoder", config["decoder"], appearance_model=model),
-                      build("fusion", config["fusion"]))
+                      build("fusion", fusion))
     steps = []
     estimate(log, plugins, LoopSettings(**config["loop"]),
              lambda **s: steps.append((*s["estimate"][:2], s["cov"][2, 2])))
@@ -70,16 +80,17 @@ def one(job):
                 lost_heading=bool(steps[:, 2].max() > 0.25))
 
 
-def main(root, out):
-    jobs = [(root, c, v, s) for c in CONDITIONS for v in VARIANTS for s in range(1000, 1020)]
+def main(root, out, which="1"):
+    variants = ROUNDS[which]
+    jobs = [(root, c, v, s) for c in CONDITIONS for v in variants for s in range(1000, 1020)]
     with Pool(4) as pool:
         rows = pool.map(one, jobs, 1)
     Path(out).write_text(json.dumps(rows, indent=0))
     for c in CONDITIONS:
-        for v in VARIANTS:
+        for v in variants:
             r = [x for x in rows if (x["condition"], x["variant"]) == (c, v)]
             e = np.array([x["rmse"] for x in r])
-            print(f"{c} {v:11} median {np.median(e):6.1f} worst {e.max():6.1f}  "
+            print(f"{c} {v:15} median {np.median(e):6.1f} worst {e.max():6.1f}  "
                   f"laps {np.round(np.median([x['laps'] for x in r], axis=0), 1)}  "
                   f"heading sd over 0.5 rad: {sum(x['lost_heading'] for x in r)}/20")
 
