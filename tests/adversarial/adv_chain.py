@@ -62,9 +62,10 @@ def estimate(log, nominal, dt, model, key, decoder, fusion, k=10, exclude=20.0):
         belief, done, t = proprio.predict(belief, samples, dt), stop, float(log["t"][stop - 1])
         found = memory.query(log["appearance"][i], belief, k, t - exclude)
         assert (found.written_at <= t - exclude).all()
-        context = StepContext(t, found, 0, {0: np.zeros(3)}, np.zeros(3), np.eye(3))
+        moved = proprio.predict(Belief.single(np.zeros(3), np.zeros((3, 3))), samples, dt)
+        context = StepContext(t, found, 0, {0: np.zeros(3)}, moved.means[0], moved.covs[0])
         belief = update(belief, decode(found, belief), context).posterior
-        pose, cov = belief.means[0], belief.covs[0]
+        pose, cov = belief.means[belief.best], belief.covs[belief.best]
         memory.write(MemoryEntry(i, log["appearance"][i], 0, pose, cov, t))
         out.append(pose)
     return np.array(out)
