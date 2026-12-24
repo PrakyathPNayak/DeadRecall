@@ -30,7 +30,7 @@ methods:
     fusion: {name: F0, gate: 0.99, correlation: ci}
   mixture_null:
     decoder: {name: D3, place_prior: occupancy, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: ci, area: 10000}
   mean_spread:
     extra: true
     decoder: {name: D1, include_spread: true}
@@ -38,17 +38,17 @@ methods:
   mixture_null_entry:
     extra: true
     decoder: {name: D3, place_prior: entry, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: ci, area: 10000}
   mixture_null_k50:      # the right place is often missing from the top 10 here
     extra: true
     conditions: [alias10_novel10, alias40_novel30]
     loop: {k: 50}
     decoder: {name: D3, place_prior: occupancy, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: ci, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: ci, area: 10000}
   mixture_null_uncorrected:   # treats remembered positions as independent fixes
     extra: true
     decoder: {name: D3, place_prior: occupancy, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: none, area: 10000}
   top1_gated_uncorrected:
     extra: true
     decoder: {name: D0}

@@ -229,3 +229,15 @@ def test_bad_parameters_are_rejected():
     two = Belief(np.zeros((2, 3)), np.tile(np.eye(3), (2, 1, 1)), np.array([0.5, 0.5]))
     with pytest.raises(ValueError):
         fusion("F1").update(two, Belief.single([0, 0], np.eye(2)), make_context())
+
+
+def test_f1_does_not_move_while_null_holds_the_majority():
+    prior = Belief.single(np.zeros(3), np.eye(3))
+    area = 2 * np.pi * 2.0  # 1 / area is then the density at zero residual with S = P + R = 2 I
+    for weight, moves in ((0.45, False), (0.55, True)):
+        z = Belief(np.zeros((1, 2)), np.eye(2)[None], np.array([weight]), 1 - weight)
+        spec = {"name": "F1", "correlation": "none", "area": area}
+        out = build("fusion", spec).update(prior, z, make_context())
+        assert out.null_weight == pytest.approx(1 - weight)
+        assert out.accepted is moves and (out.posterior is prior) is not moves
+        assert build("fusion", {**spec, "max_null": 1.0}).update(prior, z, make_context()).accepted

@@ -54,6 +54,22 @@ Responsibilities have one row per candidate for D0 and D3. A merged place puts i
 leader and 0 on the other members, so association metrics must score the leader's position. With D1
 the array is empty.
 
+### Second gate, fixed before it ran (lead, 2026-12-25)
+The first gate did not pass (`reports/review/phase1_gate.md`, `reports/GATE1_DIAGNOSIS.md`) and stays
+on record. One change: F1 leaves the pose alone when null has more than half of the posterior
+(`max_null: 0.5`). Configs `phase1b_*.yaml`, seeds `gate2` (1100-1119), run once. Judged on the main
+rows of the online half, with differences from dead reckoning paired by seed:
+1. x1, x4 and x10: the mixture's 95% interval is entirely below zero.
+2. x40: the mixture's interval is not entirely above zero, so memory does no harm on a typical seed.
+3. Every condition: the mixture fails on no more seeds than gated top-1.
+4. Every condition: the mixture's mean pose coverage is at least 85%.
+5. Ungated mean and top-1 are worse than dead reckoning at x4, x10 and x40, as in Pilot A.
+6. Gated top-1 losing its advantage at x10 and x40 has a tested cause.
+All six hold: pass. Otherwise the gate fails, and the next step is a filter that holds several
+hypotheses (F2) before any other Phase 2 idea.
+**Known risk, seen beforehand:** on the estimator's toy loop the rule is safe but timid. Lap-2 median
+over 40 seeds is 14.5 m, against 8.8 m for the plain rule and 15.1 m for dead reckoning.
+
 ## Simulator requirements
 - `SensorLog` and `GroundTruth` are saved as two files by `world/io.py`:
   `save_log`, `load_log`, `save_truth`, `load_truth`. The log must not leak truth through names,

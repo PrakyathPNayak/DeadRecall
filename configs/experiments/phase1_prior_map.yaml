@@ -30,7 +30,7 @@ methods:
     fusion: {name: F0, gate: 0.99, correlation: none}
   mixture_null:
     decoder: {name: D3, place_prior: entry, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: none, area: 10000}
   mean_spread:
     extra: true
     decoder: {name: D1, include_spread: true}
@@ -38,13 +38,13 @@ methods:
   mixture_null_occupancy:
     extra: true
     decoder: {name: D3, place_prior: occupancy, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: none, area: 10000}
   mixture_null_k50:      # the right place is often missing from the top 10 here
     extra: true
     conditions: [alias10_novel10, alias40_novel30]
     loop: {k: 50}
     decoder: {name: D3, place_prior: entry, area: 10000}
-    fusion: {name: F1, gate: 0.99, correlation: none, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: none, area: 10000}
 # Configurations tried per method before this file was fixed. Equal budgets, or say why not.
 tuning: >-
   arena ran no method on these seeds beforehand; world had set its drift on them, so that dead

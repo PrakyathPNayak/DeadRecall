@@ -158,14 +158,23 @@ class ProbabilisticEkf(_Ekf):
     ``null_weight / area``, or ``null_weight / (2 pi area)`` if a heading is measured. ``area`` is a
     guess in square metres, not the true map extent. Components outside the gate are dropped.
 
+    **No update if null has more than ``max_null``** of the posterior. One Gaussian cannot hold
+    "probably nothing, perhaps there": it moves a little towards every doubtful look-alike and its
+    heading variance grows, step after step, until the filter is lost. The default, one half, means
+    "act only if a match is more likely than not". It is a principle, not a tuned value. 1.0 gives
+    the plain rule, which failed the first Phase 1 gate (reports/review/phase1_gate.md).
+
     The posterior is the moment-matched mixture of the per-component updates and the prior itself
     (null). Its spread-of-means term widens the covariance while the association is in doubt.
     """
 
-    def __init__(self, area: float = 10_000.0, **kwargs) -> None:
+    def __init__(self, area: float = 10_000.0, max_null: float = 0.5, **kwargs) -> None:
         super().__init__(**kwargs)
         if not area > 0:
             raise ValueError("area must be positive")
+        if not 0 < max_null <= 1:
+            raise ValueError("max_null must be in (0, 1]")
+        self.max_null = float(max_null)
         self.area = float(area)
 
     def update(self, prior: Belief, measurement: Belief, context: StepContext) -> FusionResult:
@@ -187,6 +196,14 @@ class ProbabilisticEkf(_Ekf):
         log_null = np.log(null / volume) if null > 0 else -np.inf
         total = logsumexp(np.append(log_b, log_null))
         resp, beta_0 = np.exp(log_b - total), float(np.exp(log_null - total))
+        best = int(np.argmax(resp[inside]))
+        if beta_0 > self.max_null:
+            return FusionResult(
+                prior,
+                responsibilities=_per_candidate(resp, context),
+                null_weight=beta_0,
+                info={"nis": float(nis[inside[best]])},
+            )
 
         means, covs, weights, omegas = [mean], [p], [beta_0], []
         for j in inside:
@@ -200,7 +217,6 @@ class ProbabilisticEkf(_Ekf):
         changed = any(w != 1.0 for w in omegas)
         w = np.array(weights)
         new = moment_match(np.array(means), np.array(covs), w / w.sum(), mean)
-        best = int(np.argmax(resp[inside]))
         return FusionResult(
             Belief.single(*new) if changed else prior,
             responsibilities=_per_candidate(resp, context),

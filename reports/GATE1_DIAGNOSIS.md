@@ -20,7 +20,9 @@ passes 0.5 rad. Dead reckoning: 10.4 (36.2).
 
 ## Reading
 
-Two separate causes, and removing only one does not help at x40:
+**Superseded in part.** The re-score (`reports/review/phase1_gate.md`, section 4) shows that wrong matches
+are the root cause: with them removed using truth, x40 is fine with "ci" left on (4.4 m). Covariance
+intersection is how the damage spreads, not a second root cause. My first reading was:
 
 1. **Wrong matches while the map is incomplete.** In lap 1 the right place is not in memory, but its
    look-alikes are.

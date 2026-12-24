@@ -113,8 +113,8 @@ def _cell(cell: list[dict[str, Any]], base: list[float], seeds: list[int]) -> di
         },
         # Below here a crashed run has no value. Coverage counts it as 0; the rest say how many
         # runs they rest on through ``crashed``.
-        "coverage3": stats.median([c["coverage3"] for c in cell]),
-        "coverage2": stats.median([c["coverage2"] for c in cell]),
+        "coverage3": sum(c["coverage3"] for c in cell) / len(cell),
+        "coverage3_worst": min(c["coverage3"] for c in cell),
         "nees3": metrics.nees_consistency([c["nees3"] for c in done], 3),
         "nees2": metrics.nees_consistency([c["nees2"] for c in done], 2),
         "recall@1": pooled("recall", "hit@1", "answerable"),
@@ -211,23 +211,24 @@ def render(
     out += [
         "## Calibration and retrieval",
         "",
-        "Inside own 95% ellipse: median over seeds of the share of steps whose truth lies in the",
-        "filter's ellipse; 95% is honest, a crash counts as 0. Average NEES is over seeds at each",
-        "step, divided by its dimension: 1 is honest, higher is overconfident. The next column is",
-        "the share of steps at which it is within, or above, its 95% chi-square bounds.",
+        "Inside own 95% ellipse: share of steps whose true pose lies in the filter's ellipse, as",
+        "the mean over seeds and the worst seed; 95% is honest, a crash counts as 0. Average NEES",
+        "is over seeds at each step, divided by its dimension: 1 is honest, higher is",
+        "overconfident. The next column is the share of steps at which it is within, or above, its",
+        "95% chi-square bounds.",
         "Recall is over queries that some eligible entry could answer, within 3 m of the truth.",
         "False associations are over accepted updates that trusted one entry more than null.",
         "",
     ]
     out += _table(
-        ["Condition", "Method", "Inside 95% ellipse (pose / position)", "Average NEES (pose)",
+        ["Condition", "Method", "Inside 95% ellipse (mean / worst seed)", "Average NEES (pose)",
          "Within / above bounds", "Recall@1", "Recall@10", "False associations", "Updates accepted",
          "Seconds per run"],
         [
             [
                 r["condition"],
                 _name(r),
-                f"{_pct(r['coverage3'])} / {_pct(r['coverage2'])}",
+                f"{_pct(r['coverage3'])} / {_pct(r['coverage3_worst'])}",
                 _n(r["nees3"]["mean"]),
                 f"{_pct(r['nees3']['inside'])} / {_pct(r['nees3']['above'])}",
                 _n(r["recall@1"], 2),

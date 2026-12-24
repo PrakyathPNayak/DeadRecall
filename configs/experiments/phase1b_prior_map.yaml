@@ -1,0 +1,44 @@
+# SECOND Phase 1 gate: the first did not pass (reports/review/phase1_gate.md). Same worlds and rows
+# on unseen seeds, with F1 acting only when a match is more likely than not.
+# Pass rules: .agent/PHASE1.md, "Second gate".
+# Phase 1 gate, part 1: Pilot A as it was. The memory holds true positions, surveyed on a separate
+# lap, so this is localisation and not mapping. uv run python -m deadrecall.arena.run <this file>
+name: phase1b_prior_map
+mode: prior_map
+seeds: gate2                  # 1100-1119, from configs/splits.yaml
+world: {name: fig8, laps: 3}   # the four worlds of configs/data/pilot_a.yaml
+map_laps: 1                   # driven after the run, cut off before the estimator sees the log
+proprio: {name: wheel_gyro}
+memory: {name: standard, key: K0, index: exact, update: M0}
+appearance: {name: kde_ratio}
+loop: {k: 10, exclude_recent_s: 20, submap_length_m: 10}
+conditions:
+  alias01_novel00: {alias: 1, novel: 0.0}
+  alias04_novel10: {alias: 4, novel: 0.1}
+  alias10_novel10: {alias: 10, novel: 0.1}
+  alias40_novel30: {alias: 40, novel: 0.3}
+baseline: dead_reckoning
+# correlation is "none": a surveyed map is independent of the filter. The gate is judged on
+# the rows without `extra`; they are fixed in .agent/PHASE1.md, "Settings for the gate".
+methods:
+  dead_reckoning: {}
+  mean:
+    decoder: {name: D1, include_spread: false}
+    fusion: {name: F0, gate: 1.0, correlation: none}
+  top1:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 1.0, correlation: none}
+  top1_gated:
+    decoder: {name: D0}
+    fusion: {name: F0, gate: 0.99, correlation: none}
+  mixture_null:
+    decoder: {name: D3, place_prior: entry, area: 10000}
+    fusion: {name: F1, max_null: 0.5, gate: 0.99, correlation: none, area: 10000}
+  mixture_null_plain:        # F1 as in the first gate
+    extra: true
+    decoder: {name: D3, place_prior: entry, area: 10000}
+    fusion: {name: F1, max_null: 1.0, gate: 0.99, correlation: none, area: 10000}
+# Configurations tried per method before this file was fixed. Equal budgets, or say why not.
+tuning: >-
+  no method was run on these seeds beforehand. The F1 rule was chosen after the first gate, on seeds
+  1000-1019 and 4100-4119; its threshold was not tuned. No other method was changed

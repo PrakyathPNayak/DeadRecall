@@ -27,6 +27,10 @@ Format: choice, reason, alternatives. Newest last.
 | 21 | 2026-12-25 | D3 `occupancy` keeps its fixed null share | E1: for one isolated place, a bias towards null of up to 0.03 at a ratio of 35 and about 0.11 at 8 (typical at x40). Corrected 2026-12-25 by the skeptic: it is not always towards null, because look-alikes cut from the top k make the retrieved one over-believed (E4). An exact version needs fusion to undo the decoder's odds | Move the null odds into F1 |
 | 22 | 2026-12-25 | Contracts tightened: time starts at 0, `Belief` checks weights and covariances, telemetry refuses NaN, plug-in names cannot clash across modules | Gaps C1-C4, C6 and C7 found by the skeptic | |
 | 23 | 2026-12-25 | For H2, "large drift" means a pose standard deviation of 20 m or more. K4's shortlist is a tuned parameter from {50, 100, 300}, and its cost is reported with its recall | Set before any Phase 2 run. Median dead-reckoning error in `fig8` is about 10 m, so 20 m is twice typical. A fixed shortlist of 50 would decide H2 by itself. The skeptic's Pilot B figures at 20 and 40 m were already known when this was set | Shortlist fixed at 50; large drift at 10 m |
+| 24 | 2026-12-25 | The first Phase 1 gate is **not passed** | Online, the ordering holds at x4, is unclear at x10 and is reversed at x40 | Pass it as "explained" |
+| 25 | 2026-12-25 | F1 acts only if a match is more likely than not (`max_null=0.5`) | Wrong matches enter through updates that the filter itself mostly disbelieves. One half is a principle and was not tuned | Every 4th observation only, or no covariance intersection; both still fail often at x40 |
+| 26 | 2026-12-25 | Second gate on unseen seeds 1100-1119, with written pass rules | Seeds 1000-1019 have been studied closely | Reuse them; use held-out seeds |
+| 27 | 2026-12-25 | Coverage is reported as mean and worst seed | A median over seeds hid a seed covered 9% of the time | Median |
 
 ## Known limits to carry into the report
 

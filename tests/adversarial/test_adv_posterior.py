@@ -140,7 +140,8 @@ def test_f1_matches_the_exact_mixture_posterior():
         parts = [w[j] * density(z[j], r[j]) for j in range(3)] + [w[3] / area]
         joint = np.stack([density(np.zeros(2), p[:2, :2]) * x for x in parts]) * CELL
         total = joint.sum()
-        f1 = build("fusion", {"name": "F1", "correlation": "none", "gate": 1.0, "area": area})
+        f1 = build("fusion", {"name": "F1", "correlation": "none", "gate": 1.0, "area": area,
+                                  "max_null": 1.0})
         c = candidates(np.zeros((0, 2)), np.zeros(0) + 1)
         context = StepContext(0.0, c, 0, {}, np.zeros(3), np.eye(3))
         out = f1.update(Belief.single(np.zeros(3), p), Belief(z, r, w[:3], w[3]), context)

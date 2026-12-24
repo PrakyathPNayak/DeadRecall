@@ -5,6 +5,7 @@ simulation:
   # Seeds are paired: every method sees the same worlds.
   calibration: [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009]  # fit appearance ratio
   tuning:      {start: 1000, count: 20}   # development, screening, parameter search
+  gate2:       {start: 1100, count: 20}   # second Phase 1 gate: run once, after the F1 change
   heldout:     {start: 2000, count: 40}   # finalists only, once
 
 nclt:
