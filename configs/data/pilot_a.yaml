@@ -1,0 +1,7 @@
+# The four worlds of Pilot A (PROJECT.md 2.1), as specs for registry.build("world", spec).
+# Everything not listed is a default of world/fig8.py. Odometry is identical across the four.
+worlds:
+  - {name: fig8, laps: 3, alias: 1, novel: 0.0}
+  - {name: fig8, laps: 3, alias: 4, novel: 0.1}
+  - {name: fig8, laps: 3, alias: 10, novel: 0.1}
+  - {name: fig8, laps: 3, alias: 40, novel: 0.3}
