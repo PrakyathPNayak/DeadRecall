@@ -18,8 +18,13 @@ Format: choice, reason, alternatives. Newest last.
 | 12 | 2026-12-24 | K4 has two forms, distance and expected kernel | The second uses the same uncertainty as K3, so K3 is compared with an equally informed baseline | Distance only, as in the pilot |
 | 13 | 2026-12-24 | Fourier noise floor taken as `1/sqrt(2m)` | Derived and measured: standard deviation is `(1 - k^2)/sqrt(2m)`. The spec's `1/sqrt(m)` is 1.4 times too high | |
 | 14 | 2026-12-24 | Integration happens on branch `phase1` | The lead works in a separate worktree; `main` moves when the gate is settled | Commit to `main` directly |
+| 15 | 2026-12-24 | Appearance evidence is applied in the decoder only | Otherwise D3's weights and F1's responsibilities count it twice | Apply it in fusion |
+| 16 | 2026-12-24 | Gate settings: `none` and `entry` on a surveyed map, `ci` and `occupancy` online | Follows from who wrote the map and whether it is complete. Fixed before any gate run; the alternatives run as extra rows | One setting for both |
+| 17 | 2026-12-24 | Contract gaps for F3/F4 are left open until Phase 3 | F3 needs entry covariance relative to its submap, submap covariances, and a ratio per candidate. Phase 1 does not | Widen the contract now |
 
 ## Known limits to carry into the report
 
 - NCLT ground truth is a SLAM graph whose factors include the supplied odometry, so errors in the
   strong setup are not independent of the ground truth.
+- On toys, `inflate` does not keep the filter consistent, it only delays overconfidence. `ci` stays
+  consistent but is conservative and less accurate.

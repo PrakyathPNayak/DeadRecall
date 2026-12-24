@@ -12,12 +12,12 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | K3 | K2 with uncertainty attenuation | 2 | built | Behind K4 and K5 at every drift, untuned (pilot_b) |
 | K4 | K0 search, then position re-rank | 2 | built | Expected-kernel form is the most robust so far (pilot_b) |
 | K5 | Uncertainty gate on position, then K0 search inside it | 2 | built | Best with an honest covariance, worst with an overconfident one (pilot_b) |
-| D0 | Top-1 | 1 | todo | |
-| D1 | Weighted mean | 1 | todo | |
+| D0 | Top-1 | 1 | built | |
+| D1 | Weighted mean | 1 | built | |
 | D2 | Phase decoding | 2 | todo | |
-| D3 | Gaussian mixture + null | 1 | todo | |
-| F0 | Gated EKF | 1 | todo | |
-| F1 | Probabilistic-association EKF | 1 | todo | |
+| D3 | Gaussian mixture + null | 1 | built | |
+| F0 | Gated EKF | 1 | built | |
+| F1 | Probabilistic-association EKF | 1 | built | |
 | F2 | Particle filter | 2 | todo | |
 | F3 | Sliding-window factor graph with EM | 3 | todo | |
 | F4 | Factor graph with max-mixture | 3 | todo | |
