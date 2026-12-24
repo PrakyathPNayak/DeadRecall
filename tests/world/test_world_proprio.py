@@ -92,13 +92,17 @@ def test_covariance_stays_symmetric_and_positive_definite_after_fixes():
             b = Belief.single(b.means[0], 0.5 * (p + p.T))
 
 
-@pytest.fixture(scope="module")
-def runs():
-    """Odometry of many seeds. It does not depend on the (here tiny) appearance settings."""
-    worlds = [make(s, obs_every=5000) for s in SEEDS]
+def odometry(seeds, **params):
+    """First log, path (N, 3), and v and omega (N, seeds). Appearance is cut to a minimum."""
+    worlds = [make(s, obs_every=5000, **params) for s in seeds]
     v = np.stack([log.v for log, _ in worlds], axis=1)
     omega = np.stack([log.omega for log, _ in worlds], axis=1)
     return worlds[0][0], worlds[0][1].poses, v, omega
+
+
+@pytest.fixture(scope="module")
+def runs():
+    return odometry(SEEDS)
 
 
 def consistency(runs, start, stop):
@@ -134,12 +138,9 @@ def test_noise_matches_the_predicted_covariance(runs, start, length):
 def test_each_noise_source_alone_has_the_predicted_variance(source):
     """The sources are mixed above, where gyro white noise could hide an error in the others."""
     nominal = {k: (x if k == source else 0.0) for k, x in NOMINAL.items()}
-    worlds = [make(s, obs_every=5000, **nominal) for s in SEEDS]
-    log, path = worlds[0][0], worlds[0][1].poses
+    log, path, v, omega = odometry(SEEDS, **nominal)
     stops = np.array([1500, 12000, 17000])  # near a lobe tip, and later; no closed lap
-    v = np.stack([w.v for w, _ in worlds], axis=1)
-    omega = np.stack([w.omega for w, _ in worlds], axis=1)
-    n = len(worlds)
+    n = v.shape[1]
     means, covs = build("proprio", {"name": "wheel_gyro", "nominal": nominal}).propagate(
         np.zeros((n, 3)), np.zeros((n, 3, 3)), log.t, v, omega, log.dt, stops - 1
     )
@@ -195,24 +196,26 @@ def test_heading_variance_of_dead_reckoning_is_exact(runs):
         assert cov[2, 2] == pytest.approx(exact[2, 2], rel=1e-9)
 
 
-def rms_drift(seeds):
-    out = []
-    for seed in seeds:
-        log, truth = make(seed)
-        track = dead_reckon(log)
-        error = np.linalg.norm(track.means[:, :2] - truth.poses[track.index, :2], axis=1)
-        out.append([np.sqrt((error**2).mean()), error.mean(), np.median(error)])
-    return np.array(out)
+def check_drift(label, log, path, v, omega):
+    """Pilot A has 10 m. Each seed's error over time is summarised as RMS, mean and median."""
+    n, at = v.shape[1], np.arange(49, len(log.t), 50)
+    means, _ = model().propagate(
+        np.zeros((n, 3)), np.zeros((n, 3, 3)), log.t, v, omega, log.dt, at
+    )
+    error = np.linalg.norm(means[..., :2] - path[at, None, :2], axis=2)
+    drift = np.stack([np.sqrt((error**2).mean(axis=0)), error.mean(axis=0),
+                      np.median(error, axis=0)])
+    print(f"seeds {label}: median over seeds of RMS, mean, median error: "
+          f"{np.median(drift, axis=1).round(1)} m, worst seed {drift.max(axis=1).round(1)} m")
+    assert 8 < np.median(drift[0]) < 12
 
 
-@pytest.mark.parametrize("seeds", [range(1000, 1020), SEEDS], ids=["tuning", "300-599"])
-def test_drift_is_near_ten_metres(seeds):
-    """Pilot A has 10 m. Per-seed error over time is summarised as RMS, mean and median."""
-    drift = rms_drift(seeds)
-    middle, worst = np.median(drift, axis=0), drift.max(axis=0)
-    print(f"seeds {seeds}: median over seeds of RMS, mean, median error: {middle.round(1)} m, "
-          f"worst seed {worst.round(1)} m")
-    assert 8 < middle[0] < 12
+def test_drift_is_near_ten_metres_on_the_tuning_seeds():
+    check_drift("1000-1019", *odometry(range(1000, 1020)))
+
+
+def test_drift_is_near_ten_metres_on_other_seeds(runs):
+    check_drift("300-599", *runs)
 
 
 def test_the_worst_tuning_seed_is_a_rare_draw_not_a_fault():
