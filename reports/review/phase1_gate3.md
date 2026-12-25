@@ -76,7 +76,7 @@ failures of 20, and mean coverage (`gate3_parts.txt`, `gate3_online_variants.txt
 | Many branches | **5.6, 5.8; 3 and 1; 98, 97%** (F2 as built) | 8.9, 8.8; 10 and 10; 82, 85% |
 | One branch | 10.4, 9.2; 1 and 0; 92, 94% | 7.0, 11.0; 5 and 11; 85, 71% |
 
-Branches without the look discount fail half the time. The discount without branches is safe but gains nothing over dead reckoning (10.4 and 9.3 m), because a match never outweighs null in one step.
+Branches without the look discount fail half the time. The discount without branches is safe but gains nothing over dead reckoning (10.4 and 9.3 m), probably because at 0.5 m per look a match must beat null 63 to 1 to win in one step.
 
 ## 3. Your guess about `_reduce`: confirmed
 
