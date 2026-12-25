@@ -38,7 +38,8 @@ Format: choice, reason, alternatives. Newest last.
 | 32 | 2026-12-25 | Paired differences get an exact order-statistic interval | At gate 2, rule 1 at x10 held with the bootstrap and not with the exact interval | Keep the bootstrap |
 | 33 | 2026-12-25 | F2's gate row is the first configuration tried: `look_length` 3 m, 30 branches | Nothing was tuned after it. 6 m did about as well, 1.5 m worse, counting every look much worse (20/40 failures at x40) | Pick the best of five |
 | 34 | 2026-12-25 | F2 goes to the third gate unchanged, although it is less exact on a surveyed map | Check on seeds 1000-1019, commit 56bbf95 (`runs/check_f2_prior_map`): 1.1 m against F1's 0.3 at x10, with 90% coverage (worst seed 76%); 1.0 against 0.6 at x40; no failures. Likely cause, untested: a match child is lighter than the null child, so a merge keeps the uncorrected pose | Change F2 after seeing this, and use up the last clean test on a new variant |
-| 35 | 2026-12-25 | Third Phase 1 gate: every rule holds. Provisional until the skeptic has re-scored it | `reports/GATE3.md` | Declare the pass on the lead's own reading |
+| 35 | 2026-12-25 | Third Phase 1 gate **passed**, after two that did not. The skeptic's re-score agrees on every rule | `reports/GATE3.md`, `reports/review/phase1_gate3.md` | Report only the gate that passed |
+| 36 | 2026-12-25 | First work of Phase 2: fix F2's merge, then test F2 with a wrong noise model | The merge keeps the uncorrected pose in 97% of merges on a surveyed map (confirmed by the skeptic). The filter has only ever been given the true noise | Start screening on a filter with a known fault |
 
 ## Known limits to carry into the report
 

@@ -18,7 +18,7 @@ New ideas: add a row, plus a paragraph below with the hypothesis and the result 
 | D3 | Gaussian mixture + null | 1 | built | |
 | F0 | Gated EKF | 1 | built | |
 | F1 | Probabilistic-association EKF | 1 | built | |
-| F2 | Several hypotheses: Gaussian sum (`F2`), particles if that is not enough | 1 | built | Fewer failures than F1 on 40 studied seeds: 3 against 9 at x10, 4 against 14 at x40 (`runs/f2_dev`, commit 6769097). Gate 3 decides |
+| F2 | Several hypotheses: Gaussian sum (`F2`), particles if that is not enough | 1 | built | Fewer failures than F1 on 40 studied seeds: 3 against 9 at x10, 4 against 14 at x40 (`runs/f2_dev`, commit 6769097). Passed gate 3 (`dee438d`). Merge fault on surveyed maps still to fix |
 | F3 | Sliding-window factor graph with EM | 3 | todo | |
 | F4 | Factor graph with max-mixture | 3 | todo | |
 | M0 | Never corrected | 1 | built |  |
