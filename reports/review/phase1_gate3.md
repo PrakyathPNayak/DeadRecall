@@ -14,11 +14,12 @@ Paired medians in m, with the exact interval (6th to 15th of 20 values).
 
 | Rule | Verdict | Evidence |
 |---|---|---|
-| 1. x1, x4, x10: F2's interval below zero | Holds | -4.1 [-6.7, -2.6], -4.0 [-6.0, -2.8], -3.8 [-6.6, -2.6] |
+| 1. x1, x4, x10: F2's interval below zero | Holds | -4.1 [-6.7, -2.7], -4.0 [-6.0, -2.8], -3.8 [-6.6, -2.6] |
 | 2. x40: median below zero, interval not all above | Holds, and more | -4.0 [-6.3, -2.5]: here the whole interval is below zero |
 | 3. F2 fails on no more seeds than gated top-1 | Holds | Of 20: 0 against 7, 0 against 5, 1 against 16, 1 against 15 |
 | 4. F2's mean pose coverage at least 85% | Holds | 98.6, 98.6, 98.7 and 98.7%; worst seed 90% |
 | 5. Ungated mean and top-1 worse than dead reckoning at x4, x10, x40 | Holds | 69 to 82 m worse, every interval above zero |
+| 6. Cause of gated top-1's loss | Not part of this gate | Settled on the tuning seeds, confirmed in my second review |
 | 7. Surveyed map: F2's interval below zero | Holds | -9.3, -9.3, -8.4 and -8.4 m, no failures |
 | 8. x10 and x40: F2 fails on fewer seeds than F1 | Holds | 1 against 3, and 1 against 6. x10 is the thinnest margin |
 
@@ -93,7 +94,8 @@ Severity: should fix before F2 is used with a good map. It does not affect this 
   times. The four conditions share odometry, so there are 20 independent seeds, not 80.
 
 **May be claimed:**
-1. In this simulator, on 20 unseen seeds, F2 with memory it wrote itself roughly halves dead reckoning's median position error (9.5 m) at every alias level tested: 4.5, 4.9, 4.9 and 5.4 m.
+1. In this simulator, on 20 unseen seeds, F2 with memory it wrote itself has a median position error of 4.5, 4.9, 4.9 and 5.4 m, against 9.5 m for dead reckoning. That removes
+   52% [25, 64], 48% [29, 55], 49% [31, 62] and 43% [24, 51]. "At least half", as H1 asks, is not shown.
 2. It is rarely worse than dead reckoning: 2 of 80 runs. With 1 of 20 at x40, the true rate may be as high as 25% (30% after correction).
 3. Holding several hypotheses is what removed the failure at x40. F1, with one Gaussian, failed coverage there on two sets of seeds.
 4. It took three designs and three gates, and the first two failed. All three must be reported together.
@@ -105,7 +107,14 @@ Severity: should fix before F2 is used with a good map. It does not affect this 
 - That F2 improves on F1 at x1 or x4, or that it is more exact with a good map.
 - Anything about real data, other paths or other descriptors. The filter is given the simulator's true noise model: dead reckoning's NEES is 1.0. A mismatched model is untested.
 
-## 5. Not checked
+## 5. Against the lead's reading
+
+I opened `reports/GATE3.md` after committing sections 1 to 4 (`b0bcc17`); since then I have only reworded, and added the percentages in claim 1. **We agree on every rule and on every number I compared.** Its limits are fair. I would add:
+- its average NEES of 0.4 to 0.5 is the median step; the mean step gives 0.59 to 0.61 (script `gate3_nees.py`). Both say F2 is too cautious;
+- gated top-1 is significantly worse than dead reckoning at x10 and x40, unlike Pilot A;
+- the filter is given the simulator's true noise model.
+
+## 6. Not checked
 - An independent rewrite of the surveyed-map half. There I rewrote `_reduce` only.
-- The published NEES, recall and relative-error columns.
+- The published recall and relative-error columns, and NEES bounds.
 - Whether a corrected `_reduce` passes the gate. There is no fourth gate, so it would need its own test.
