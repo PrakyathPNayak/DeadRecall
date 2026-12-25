@@ -11,7 +11,9 @@ surveyed map. truth.npz is opened afterwards, to score. Seeds 1200-1219 may only
   nomerge   merge_sigma 0
   mean      merged branches take their weighted mean pose, instead of the heavier one's
   match     merged branches take the pose of the heaviest match child in the group, if there is one
-  look0     look_length 0
+  look0     look_length 0: every look counts in full
+  one       max_branches 1: the look discount without holding hypotheses
+  one_look0 both
 Printed: error, failures, coverage at 50, 80 and 95% of the reported Gaussian, the same for the heaviest
 branch alone and for the whole mixture (highest-density region, 400 samples, every 10th step), position sd,
 and the mean log density of the true position (higher is better; vagueness costs as much as error).
@@ -116,7 +118,9 @@ def run(job):
         settings = {"name": "F1", "max_null": 0.5, **base}
     if variant == "nomerge":
         settings["merge_sigma"] = 0.0
-    if variant == "look0":
+    if variant.startswith("one"):
+        settings["max_branches"] = 1
+    if variant.endswith("look0"):
         settings["look_length"] = 0.0
     log = adapters.load_log(d / "log.npz")
     rule = build("fusion", settings)
@@ -180,6 +184,8 @@ if __name__ == "__main__":
     first, variants = int(first), variants.split(",")
     assert first in (1000, 1100, 1200)
     assert first != 1200 or set(variants) <= {"same", "f1", "lead"}, "the last gate's seeds are not for trying variants"
+    if "f1" in variants and first == 1000:
+        print("(the first gate's log is the plain F1, max_null 1, so f1 is not expected to match it)")
     with Pool(int(os.environ.get("PROCESSES", "1"))) as pool:
         got = pool.map(run, [(mode, root, condition, s, v) for v in variants for s in range(first, first + 20)], 1)
     print(f"\n{mode} {condition}, seeds {first}-{first + 19}")

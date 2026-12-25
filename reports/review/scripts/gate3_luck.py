@@ -72,6 +72,13 @@ for _ in range(draws):
         by_rule[k] += bool(v)
     passed += all(ok.values())
 print(f"4. resampled gates that pass every online rule: {passed / draws:.0%}; by rule " + ", ".join(f"{k}: {v / draws:.0%}" for k, v in by_rule.items()))
+print("   share of dead reckoning's median error that F2 removes: 1000s | 1100s | gate 3")
+for c in C:
+    parts = [1 - np.median([x["rmse"] for x in dev[c, b]]) / np.median([x["dead_reckoning"] for x in dev[c, b]]) for b in (10, 11)]
+    parts.append(1 - np.median(rms(g3, c, "hypotheses")) / np.median(rms(g3, c, "dead_reckoning")))
+    worst = [max(x["rmse"] for x in dev[c, b]) for b in (10, 11)] + [rms(g3, c, "hypotheses").max()]
+    base = [max(x["dead_reckoning"] for x in dev[c, b]) for b in (10, 11)] + [rms(g3, c, "dead_reckoning").max()]
+    print(f"   {c}: " + " | ".join(f"{v:.0%}" for v in parts) + "; worst seed, F2 " + " | ".join(f"{v:.1f}" for v in worst) + ", dead reckoning " + " | ".join(f"{v:.1f}" for v in base))
 print("5. median error (failures of 20): gate 2 | gate 3")
 for c in C:
     print(f"   {c}: " + "; ".join(f"{m} " + " | ".join(f"{np.median(rms(g, c, m)):.1f} ({(rms(g, c, m) > rms(g, c, 'dead_reckoning')).sum()})" for g in (g2, g3)) for m in ("dead_reckoning", "mixture_null", "top1_gated")))
