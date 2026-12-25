@@ -1,4 +1,4 @@
-commit fb1dc49, src clean: yes
+commit e77d34b, src clean: yes
 1. F2: median error, paired difference from dead reckoning, failures, mean coverage
    alias01_novel00: 1000s 4.1, -5.6, 1/20, 97% | 1100s 5.8, -4.6, 2/20, 96% | gate 3 4.5, -4.1, 0/20, 99%
    alias04_novel10: 1000s 5.8, -5.2, 3/20, 98% | 1100s 4.9, -4.1, 1/20, 96% | gate 3 4.9, -4.0, 0/20, 99%
@@ -14,6 +14,11 @@ commit fb1dc49, src clean: yes
    alias40_novel30: F2 loses to dead_reckoning on  1/20; true rate at most 25% (three tries: 30%); sign test p 4.0e-05, times three 1.2e-04
    alias40_novel30: F2 loses to mixture_null   on  2/20; true rate at most 32% (three tries: 37%); sign test p 4.0e-04, times three 1.2e-03
 4. resampled gates that pass every online rule: 88%; by rule 1: 100%, 2: 100%, 3: 100%, 4: 100%, 5: 100%, 8: 88%
+   share of dead reckoning's median error that F2 removes: 1000s | 1100s | gate 3
+   alias01_novel00: 60% | 37% | 52%; worst seed, F2 22.7 | 16.7 | 9.4, dead reckoning 36.2 | 24.8 | 19.7
+   alias04_novel10: 44% | 47% | 48%; worst seed, F2 19.2 | 16.0 | 7.8, dead reckoning 36.2 | 24.8 | 19.7
+   alias10_novel10: 49% | 43% | 49%; worst seed, F2 18.7 | 15.1 | 11.3, dead reckoning 36.2 | 24.8 | 19.7
+   alias40_novel30: 46% | 38% | 43%; worst seed, F2 19.6 | 12.5 | 8.8, dead reckoning 36.2 | 24.8 | 19.7
 5. median error (failures of 20): gate 2 | gate 3
    alias01_novel00: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 5.8 (2) | 4.4 (0); top1_gated 6.6 (6) | 7.7 (7)
    alias04_novel10: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 5.9 (3) | 5.0 (0); top1_gated 7.3 (5) | 6.9 (5)
