@@ -29,3 +29,4 @@ uv run python $here/gate_rescore.py read "$prior" "$rows/gate3_prior_map.jsonl"
   done; } > $out/gate3_online_variants.txt 2>&1
 { header; uv run python $here/gate3_luck.py "$rows/gate2_online.jsonl" "$rows/gate3_online.jsonl" "$4"; } > $out/gate3_luck.txt 2>&1
 { header; uv run python $here/gate3_rewrite.py "$online" alias01_novel00,alias04_novel10,alias10_novel10,alias40_novel30; } > $out/gate3_rewrite.txt 2>&1
+{ header; uv run python $here/gate3_nees.py "$online" "$rows/gate3_online.jsonl"; } > $out/gate3_nees.txt 2>&1
