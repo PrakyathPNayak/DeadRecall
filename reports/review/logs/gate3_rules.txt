@@ -1,0 +1,128 @@
+commit d489574, src clean: yes
+online: 480 runs in 24 cells, 0 differ from the settings sheet
+prior_map: 480 runs in 24 cells, 0 differ from the settings sheet
+
+alias01_novel00
+  F2 minus dead reckoning    -4.06 [-6.69, -2.65] (bootstrap [-6.66, -2.98]); accepted 33.4%
+  F1 minus dead reckoning    -4.06 [-6.55, -2.28] (bootstrap [-6.48, -2.70])
+  F2 minus F1                -0.06 [-0.18, -0.00] (bootstrap [-0.17, -0.01]); F2 worse on 5 of 20
+  fails of 20: F2 0, F1 0, gated 7; F2 coverage mean 98.6%, worst 90% (1200)
+  ungated minus dead reckoning mean +63.95 [+62.12, +67.64] (bootstrap [+62.63, +67.00]), top1 +56.35 [+53.87, +58.88] (bootstrap [+54.53, +58.62])
+  surveyed map: F2 minus dead reckoning -9.27 [-9.96, -7.08] (bootstrap [-9.94, -7.10]), fails 0; minus F1 -0.01 [-0.02, -0.01] (bootstrap [-0.01, -0.01])
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 7 holds
+
+alias04_novel10
+  F2 minus dead reckoning    -3.98 [-6.01, -2.84] (bootstrap [-5.65, -2.87]); accepted 44.3%
+  F1 minus dead reckoning    -4.15 [-6.68, -2.46] (bootstrap [-6.50, -3.13])
+  F2 minus F1                +0.01 [-1.11, +1.45] (bootstrap [-0.79, +1.20]); F2 worse on 10 of 20
+  fails of 20: F2 0, F1 0, gated 5; F2 coverage mean 98.6%, worst 90% (1200)
+  ungated minus dead reckoning mean +75.00 [+71.25, +77.52] (bootstrap [+72.27, +77.30]), top1 +70.51 [+66.74, +74.31] (bootstrap [+67.28, +73.68])
+  surveyed map: F2 minus dead reckoning -9.28 [-10.00, -7.09] (bootstrap [-9.97, -7.11]), fails 0; minus F1 -0.04 [-0.04, -0.03] (bootstrap [-0.04, -0.03])
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds
+
+alias10_novel10
+  F2 minus dead reckoning    -3.77 [-6.61, -2.56] (bootstrap [-6.39, -2.71]); accepted 36.0%
+  F1 minus dead reckoning    -3.27 [-5.81, -1.70] (bootstrap [-5.17, -1.77])
+  F2 minus F1                -0.86 [-1.73, -0.16] (bootstrap [-1.64, -0.19]); F2 worse on 4 of 20
+  fails of 20: F2 1, F1 3, gated 16; F2 coverage mean 98.7%, worst 92% (1217)
+  ungated minus dead reckoning mean +82.16 [+76.86, +86.36] (bootstrap [+78.09, +85.97]), top1 +69.75 [+68.62, +74.33] (bootstrap [+68.91, +72.62])
+  surveyed map: F2 minus dead reckoning -8.36 [-9.06, -6.14] (bootstrap [-9.04, -6.16]), fails 0; minus F1 +0.80 [+0.75, +0.82] (bootstrap [+0.75, +0.82])
+  rule 1 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds, rule 8 holds
+
+alias40_novel30
+  F2 minus dead reckoning    -3.96 [-6.25, -2.51] (bootstrap [-5.83, -2.56]); accepted 25.1%
+  F1 minus dead reckoning    -2.17 [-3.37, +0.11] (bootstrap [-3.03, -0.43])
+  F2 minus F1                -1.56 [-5.39, -0.96] (bootstrap [-3.87, -1.11]); F2 worse on 2 of 20
+  fails of 20: F2 1, F1 6, gated 15; F2 coverage mean 98.7%, worst 93% (1200)
+  ungated minus dead reckoning mean +78.07 [+75.67, +82.07] (bootstrap [+75.77, +81.65]), top1 +69.36 [+66.42, +70.52] (bootstrap [+66.60, +70.44])
+  surveyed map: F2 minus dead reckoning -8.43 [-9.05, -6.07] (bootstrap [-9.03, -6.22]), fails 0; minus F1 +0.43 [+0.41, +0.47] (bootstrap [+0.41, +0.47])
+  rule 2 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds, rule 8 holds
+
+exact intervals: rule 1 holds, rule 2 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds, rule 8 holds
+bootstrap:       rule 1 holds, rule 2 holds, rule 3 holds, rule 4 holds, rule 5 holds, rule 7 holds, rule 8 holds
+
+published tables
+  phase1c_online: 24 of 24 cells, 304 values, mismatches beyond rounding: 0
+  phase1c_prior_map: 24 of 24 cells, 304 values, mismatches beyond rounding: 0
+phase1c_online: 480 runs; states ['ok']; commits {'dee438d'}; dirty {False}; attempts {1}; steps {3775}
+  one log per condition x seed: True (80 groups, 80 distinct)
+  one odometry per seed: True (20 groups, 20 distinct)
+  one map per condition x seed: True (0 groups, 0 distinct)
+  one calibration per condition: True (4 groups, 4 distinct)
+
+alias01_novel00
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  73.20   78.6   81.8 (1205) 100% |  +63.95 [ +62.63,  +67.00] |      0/     0   nan% |  0.22   0.22 |  78.1  71.8  69.9
+  top1                      20  65.33   70.1   70.5 (1213) 100% |  +56.35 [ +54.53,  +58.62] |   2355/ 25902   9.1% |  0.17   0.18 |  67.1  63.8  65.1
+  top1_gated                20   7.73   13.6   16.5 (1200)  35% |   -3.11 [  -4.15,   +0.15] |     32/ 13434   0.2% |  0.81   0.82 |   6.5   6.7   7.7
+  mixture_null              20   4.43    9.3    9.4 (1206)   0% |   -4.06 [  -6.48,   -2.70] |      0/ 23559   0.0% |  0.99   0.98 |   5.1   3.9   4.3
+  hypotheses                20   4.52    9.1    9.4 (1206)   0% |   -4.06 [  -6.66,   -2.98] |      0/ 25228   0.0% |  0.99   0.98 |   5.1   4.0   3.9
+
+alias04_novel10
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  84.83   90.7   95.8 (1207) 100% |  +75.00 [ +72.27,  +77.30] |      0/     0   nan% |  0.07   0.07 |  74.4  87.0  88.4
+  top1                      20  80.10   87.2   88.4 (1215) 100% |  +70.51 [ +67.28,  +73.68] |   5078/  6041  84.1% |  0.07   0.07 |  67.4  84.8  89.0
+  top1_gated                20   6.92   17.8   20.0 (1205)  25% |   -2.05 [  -3.69,   -0.07] |    143/  3577   4.0% |  0.91   0.90 |   5.6   5.7   5.6
+  mixture_null              20   5.00    9.0    9.6 (1200)   0% |   -4.15 [  -6.50,   -3.13] |     17/ 12586   0.1% |  0.99   0.98 |   5.1   4.2   3.4
+  hypotheses                20   4.94    7.8    7.8 (1200)   0% |   -3.98 [  -5.65,   -2.87] |     50/ 33302   0.2% |  0.99   0.98 |   5.1   4.6   4.3
+
+alias10_novel10
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  90.82   98.4  103.0 (1214) 100% |  +82.16 [ +78.09,  +85.97] |      0/     0   nan% |  0.08   0.07 |  77.4  95.9  98.6
+  top1                      20  79.62   83.6   85.2 (1215) 100% |  +69.75 [ +68.91,  +72.62] |   5061/  5428  93.2% |  0.07   0.07 |  66.2  83.0  85.3
+  top1_gated                20  14.43   26.9   27.4 (1219)  80% |   +3.61 [  +0.35,   +5.75] |    242/  1266  19.1% |  0.68   0.69 |   7.1   9.9  16.3
+  mixture_null              20   5.40   16.6   40.2 (1205)  15% |   -3.27 [  -5.17,   -1.77] |    145/ 10519   1.4% |  0.94   0.93 |   5.1   5.3   5.3
+  hypotheses                20   4.86    8.7   11.3 (1217)   5% |   -3.77 [  -6.39,   -2.71] |    157/ 20213   0.8% |  0.99   0.98 |   5.1   4.1   4.1
+
+alias40_novel30
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  88.39  101.2  103.7 (1216) 100% |  +78.07 [ +75.77,  +81.65] |      0/     0   nan% |  0.08   0.08 |  78.1  90.3  95.6
+  top1                      20  77.32   84.3   85.1 (1207) 100% |  +69.36 [ +66.60,  +70.44] |   5003/  5068  98.7% |  0.07   0.07 |  65.5  83.0  83.5
+  top1_gated                20  12.02   26.2   49.0 (1205)  75% |   +3.63 [  +1.08,   +6.82] |    525/   737  71.2% |  0.60   0.61 |   7.8   8.6  14.0
+  mixture_null              20   7.29   20.7   21.0 (1212)  30% |   -2.17 [  -3.03,   -0.43] |    790/  2605  30.3% |  0.81   0.83 |   5.4   6.7   7.1
+  hypotheses                20   5.36    8.5    8.8 (1200)   5% |   -3.96 [  -5.83,   -2.56] |    718/  3894  18.4% |  0.99   0.98 |   5.6   4.4   4.9
+phase1c_prior_map: 480 runs; states ['ok']; commits {'dee438d'}; dirty {False}; attempts {1}; steps {3775}
+  one log per condition x seed: True (80 groups, 80 distinct)
+  one odometry per seed: True (20 groups, 20 distinct)
+  one map per condition x seed: True (80 groups, 80 distinct)
+  one calibration per condition: True (4 groups, 4 distinct)
+
+alias01_novel00
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20   0.22    0.3    0.3 (1219)   0% |   -9.26 [  -9.93,   -7.08] |      0/     0   nan% |  1.00   1.00 |   0.2   0.2   0.2
+  top1                      20   0.24    0.3    0.3 (1219)   0% |   -9.24 [  -9.92,   -7.07] |      0/ 75500   0.0% |  1.00   1.00 |   0.2   0.2   0.2
+  top1_gated                20   0.24    0.3    0.3 (1219)   0% |   -9.24 [  -9.92,   -7.07] |      0/ 75500   0.0% |  1.00   1.00 |   0.2   0.2   0.2
+  mixture_null              20   0.22    0.3    0.3 (1219)   0% |   -9.26 [  -9.92,   -7.08] |      0/ 75500   0.0% |  1.00   1.00 |   0.2   0.2   0.2
+  hypotheses                20   0.21    0.3    0.3 (1219)   0% |   -9.27 [  -9.94,   -7.10] |      0/ 75500   0.0% |  1.00   1.00 |   0.2   0.2   0.2
+
+alias04_novel10
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  67.60   70.6   70.6 (1201) 100% |  +58.67 [ +57.19,  +60.35] |      0/     0   nan% |  0.00   0.00 |  67.7  67.2  67.6
+  top1                      20  68.85   71.5   71.7 (1215) 100% |  +59.95 [ +58.97,  +61.72] |  58283/ 75500  77.2% |  0.00   0.00 |  69.4  69.4  68.4
+  top1_gated                20   0.42    0.5    0.6 (1219)   0% |   -9.06 [  -9.69,   -6.85] |     55/ 17272   0.3% |  1.00   1.00 |   0.4   0.4   0.4
+  mixture_null              20   0.24    0.3    0.4 (1219)   0% |   -9.24 [  -9.91,   -7.05] |      0/ 67502   0.0% |  1.00   1.00 |   0.2   0.2   0.3
+  hypotheses                20   0.20    0.2    0.3 (1219)   0% |   -9.28 [  -9.97,   -7.11] |      0/ 67502   0.0% |  1.00   1.00 |   0.2   0.2   0.2
+
+alias10_novel10
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  76.49   77.6   77.9 (1201) 100% |  +67.39 [ +65.51,  +69.08] |      0/     0   nan% |  0.00   0.00 |  76.5  76.2  76.3
+  top1                      20  78.09   80.1   81.3 (1201) 100% |  +69.52 [ +67.52,  +70.24] |  68578/ 75500  90.8% |  0.00   0.00 |  77.8  78.4  78.2
+  top1_gated                20   0.63    0.8    0.9 (1219)   0% |   -8.84 [  -9.46,   -6.64] |     42/  6964   0.6% |  0.99   0.99 |   0.6   0.6   0.6
+  mixture_null              20   0.29    0.4    0.4 (1219)   0% |   -9.19 [  -9.85,   -7.01] |      0/ 47767   0.0% |  1.00   1.00 |   0.3   0.3   0.3
+  hypotheses                20   1.08    1.2    1.3 (1219)   0% |   -8.36 [  -9.04,   -6.16] |      0/ 47767   0.0% |  0.88   0.92 |   1.0   1.1   1.1
+
+alias40_novel30
+  method                    n  median    p95  worst (seed) fail | minus dead reckoning, median [95%]  | false/trusted       rate  | cover3 cover2 | median by lap
+  dead_reckoning            20   9.48   18.6   19.7 (1205)   0% |   +0.00 [  +0.00,   +0.00] |      0/     0   nan% |  0.94   0.94 |   5.1   7.4  11.8
+  mean                      20  79.13   79.8   80.7 (1200) 100% |  +69.78 [ +68.45,  +71.46] |      0/     0   nan% |  0.00   0.00 |  79.1  78.9  79.3
+  top1                      20  81.00   84.0   85.6 (1206) 100% |  +71.58 [ +70.09,  +73.14] |  73859/ 75500  97.8% |  0.00   0.00 |  80.5  81.7  80.8
+  top1_gated                20   2.02   13.7   14.3 (1208)  10% |   -5.76 [  -7.88,   -4.75] |    528/  2053  25.7% |  0.67   0.68 |   1.7   1.8   2.1
+  mixture_null              20   0.58    0.8    0.9 (1219)   0% |   -8.88 [  -9.47,   -6.69] |    647/ 13102   4.9% |  0.98   0.99 |   0.5   0.6   0.5
+  hypotheses                20   0.99    1.3    1.3 (1219)   0% |   -8.43 [  -9.03,   -6.22] |    862/ 13299   6.5% |  0.99   0.99 |   1.0   1.0   1.0

@@ -1,0 +1,27 @@
+commit e77d34b, src clean: yes
+1. F2: median error, paired difference from dead reckoning, failures, mean coverage
+   alias01_novel00: 1000s 4.1, -5.6, 1/20, 97% | 1100s 5.8, -4.6, 2/20, 96% | gate 3 4.5, -4.1, 0/20, 99%
+   alias04_novel10: 1000s 5.8, -5.2, 3/20, 98% | 1100s 4.9, -4.1, 1/20, 96% | gate 3 4.9, -4.0, 0/20, 99%
+   alias10_novel10: 1000s 5.3, -5.3, 2/20, 98% | 1100s 5.3, -4.0, 1/20, 95% | gate 3 4.9, -3.8, 1/20, 99%
+   alias40_novel30: 1000s 5.6, -5.1, 3/20, 98% | 1100s 5.8, -4.4, 1/20, 97% | gate 3 5.4, -4.0, 1/20, 99%
+2 and 3.
+   alias01_novel00: F2 loses to dead_reckoning on  0/20; true rate at most 17% (three tries: 21%); sign test p 1.9e-06, times three 5.7e-06
+   alias01_novel00: F2 loses to mixture_null   on  5/20; true rate at most 49% (three tries: 54%); sign test p 4.1e-02, times three 1.2e-01
+   alias04_novel10: F2 loses to dead_reckoning on  0/20; true rate at most 17% (three tries: 21%); sign test p 1.9e-06, times three 5.7e-06
+   alias04_novel10: F2 loses to mixture_null   on 10/20; true rate at most 73% (three tries: 77%); sign test p 1.0e+00, times three 1.0e+00
+   alias10_novel10: F2 loses to dead_reckoning on  1/20; true rate at most 25% (three tries: 30%); sign test p 4.0e-05, times three 1.2e-04
+   alias10_novel10: F2 loses to mixture_null   on  4/20; true rate at most 44% (three tries: 49%); sign test p 1.2e-02, times three 3.5e-02
+   alias40_novel30: F2 loses to dead_reckoning on  1/20; true rate at most 25% (three tries: 30%); sign test p 4.0e-05, times three 1.2e-04
+   alias40_novel30: F2 loses to mixture_null   on  2/20; true rate at most 32% (three tries: 37%); sign test p 4.0e-04, times three 1.2e-03
+4. resampled gates that pass every online rule: 88%; by rule 1: 100%, 2: 100%, 3: 100%, 4: 100%, 5: 100%, 8: 88%
+   share of dead reckoning's median error that F2 removes: 1000s | 1100s | gate 3
+   alias01_novel00: 60% | 37% | 52%; worst seed, F2 22.7 | 16.7 | 9.4, dead reckoning 36.2 | 24.8 | 19.7
+   alias04_novel10: 44% | 47% | 48%; worst seed, F2 19.2 | 16.0 | 7.8, dead reckoning 36.2 | 24.8 | 19.7
+   alias10_novel10: 49% | 43% | 49%; worst seed, F2 18.7 | 15.1 | 11.3, dead reckoning 36.2 | 24.8 | 19.7
+   alias40_novel30: 46% | 38% | 43%; worst seed, F2 19.6 | 12.5 | 8.8, dead reckoning 36.2 | 24.8 | 19.7
+5. median error (failures of 20): gate 2 | gate 3
+   alias01_novel00: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 5.8 (2) | 4.4 (0); top1_gated 6.6 (6) | 7.7 (7)
+   alias04_novel10: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 5.9 (3) | 5.0 (0); top1_gated 7.3 (5) | 6.9 (5)
+   alias10_novel10: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 7.3 (6) | 5.4 (3); top1_gated 9.2 (9) | 14.4 (16)
+   alias40_novel30: dead_reckoning 9.3 (0) | 9.5 (0); mixture_null 8.4 (10) | 7.3 (6); top1_gated 16.1 (16) | 12.0 (15)
+6. a method that is no better than dead reckoning passes rule 1 in one condition with chance 2.1%, whatever the error distribution; in at least one of three independent gates with chance at most 6.1%, even if x1, x4 and x10 always agreed

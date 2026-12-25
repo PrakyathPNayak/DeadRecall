@@ -1,0 +1,5 @@
+commit f786ded, src clean: yes
+alias01_novel00: NEES averaged over seeds at each step: median step 0.43, mean step 0.59 | median error removed 52% [25%, 64%]
+alias04_novel10: NEES averaged over seeds at each step: median step 0.45, mean step 0.60 | median error removed 48% [29%, 55%]
+alias10_novel10: NEES averaged over seeds at each step: median step 0.44, mean step 0.59 | median error removed 49% [31%, 62%]
+alias40_novel30: NEES averaged over seeds at each step: median step 0.51, mean step 0.61 | median error removed 43% [24%, 51%]

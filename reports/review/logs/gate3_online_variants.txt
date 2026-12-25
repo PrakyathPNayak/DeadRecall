@@ -1,0 +1,81 @@
+commit d489574, src clean: yes
+
+online alias40_novel30, seeds 1000-1019
+  same     median  5.56  worst  19.6  fails  3 | branches 12.6, weight of heaviest 0.65
+      reported        inside 50/80/95%: 76%/92%/98%, worst seed  73%; log density   -5.23, worst seed   -7.47; NEES/3  0.63; median position sd  7.26 m
+      heaviest alone  inside 50/80/95%: 74%/92%/97%, worst seed  61%; log density   -5.13, worst seed   -7.48; NEES/3  0.69; median position sd  6.49 m
+      mixture         inside 50/80/95%: 74%/92%/98%, worst seed  75%; log density   -5.16, worst seed   -7.32
+      dead reckoning  inside 50/80/95%: 49%/77%/92%, worst seed   9%; log density   -6.32, worst seed  -11.81; NEES/3  1.25; median position sd 10.43 m
+  own      median  5.63  worst  20.0  fails  3 | branches 13.5, weight of heaviest 0.64
+      reported        inside 50/80/95%: 74%/91%/97%, worst seed  61%; log density   -5.13, worst seed   -7.50; NEES/3  0.69; median position sd  6.53 m
+      heaviest alone  inside 50/80/95%: 74%/91%/97%, worst seed  61%; log density   -5.13, worst seed   -7.50; NEES/3  0.69; median position sd  6.53 m
+      mixture         inside 50/80/95%: 75%/92%/98%, worst seed  75%; log density   -5.14, worst seed   -7.30
+  nomerge  median  7.71  worst  35.7  fails  3 | branches 23.3, weight of heaviest 0.40
+      reported        inside 50/80/95%: 58%/85%/93%, worst seed   9%; log density   -6.05, worst seed  -10.96; NEES/3  1.01; median position sd  9.97 m
+      heaviest alone  inside 50/80/95%: 52%/80%/90%, worst seed   9%; log density   -6.18, worst seed  -13.20; NEES/3  1.29; median position sd  9.32 m
+      mixture         inside 50/80/95%: 61%/84%/94%, worst seed  16%; log density   -5.90, worst seed  -10.59
+  mean     median  4.80  worst  21.4  fails  1 | branches 10.5, weight of heaviest 0.72
+      reported        inside 50/80/95%: 77%/92%/97%, worst seed  53%; log density   -5.19, worst seed   -7.87; NEES/3  0.62; median position sd  7.10 m
+      heaviest alone  inside 50/80/95%: 75%/92%/97%, worst seed  49%; log density   -5.11, worst seed   -7.82; NEES/3  0.66; median position sd  6.53 m
+      mixture         inside 50/80/95%: 75%/91%/97%, worst seed  53%; log density   -5.15, worst seed   -7.77
+      merges with a match child 39976, null child's pose kept in 84%, mean correction dropped 0.70 m
+
+online alias40_novel30, seeds 1100-1119
+  same     median  5.77  worst  12.5  fails  1 | branches 13.0, weight of heaviest 0.67
+      reported        inside 50/80/95%: 71%/90%/97%, worst seed  79%; log density   -5.22, worst seed   -6.38; NEES/3  0.66; median position sd  7.12 m
+      heaviest alone  inside 50/80/95%: 68%/88%/97%, worst seed  73%; log density   -5.13, worst seed   -6.40; NEES/3  0.72; median position sd  6.55 m
+      mixture         inside 50/80/95%: 71%/88%/97%, worst seed  74%; log density   -5.15, worst seed   -6.41
+      dead reckoning  inside 50/80/95%: 48%/79%/93%, worst seed  16%; log density   -6.12, worst seed   -8.50; NEES/3  1.08; median position sd 10.31 m
+  own      median  5.39  worst  13.5  fails  1 | branches 13.9, weight of heaviest 0.66
+      reported        inside 50/80/95%: 68%/88%/96%, worst seed  61%; log density   -5.12, worst seed   -6.62; NEES/3  0.73; median position sd  6.50 m
+      heaviest alone  inside 50/80/95%: 68%/88%/96%, worst seed  61%; log density   -5.12, worst seed   -6.62; NEES/3  0.73; median position sd  6.50 m
+      mixture         inside 50/80/95%: 71%/89%/97%, worst seed  74%; log density   -5.14, worst seed   -6.50
+  nomerge  median  8.84  worst  23.6  fails  7 | branches 23.1, weight of heaviest 0.40
+      reported        inside 50/80/95%: 55%/84%/94%, worst seed  53%; log density   -5.92, worst seed   -8.06; NEES/3  0.95; median position sd  9.91 m
+      heaviest alone  inside 50/80/95%: 45%/78%/92%, worst seed  31%; log density   -5.95, worst seed   -8.50; NEES/3  1.13; median position sd  9.21 m
+      mixture         inside 50/80/95%: 60%/83%/94%, worst seed  50%; log density   -5.75, worst seed   -8.11
+  mean     median  5.62  worst  13.6  fails  2 | branches 11.0, weight of heaviest 0.72
+      reported        inside 50/80/95%: 69%/90%/97%, worst seed  79%; log density   -5.21, worst seed   -6.43; NEES/3  0.68; median position sd  7.01 m
+      heaviest alone  inside 50/80/95%: 67%/88%/96%, worst seed  60%; log density   -5.15, worst seed   -6.63; NEES/3  0.75; median position sd  6.53 m
+      mixture         inside 50/80/95%: 69%/88%/97%, worst seed  74%; log density   -5.16, worst seed   -6.49
+      merges with a match child 41553, null child's pose kept in 84%, mean correction dropped 0.73 m
+
+online alias10_novel10, seeds 1000-1019
+  same     median  5.31  worst  18.7  fails  2 | branches  3.0, weight of heaviest 0.93
+      reported        inside 50/80/95%: 76%/93%/98%, worst seed  70%; log density   -5.03, worst seed   -7.29; NEES/3  0.62; median position sd  6.08 m
+      heaviest alone  inside 50/80/95%: 76%/93%/98%, worst seed  67%; log density   -5.02, worst seed   -7.34; NEES/3  0.64; median position sd  6.03 m
+      mixture         inside 50/80/95%: 76%/92%/98%, worst seed  71%; log density   -5.01, worst seed   -7.31
+      dead reckoning  inside 50/80/95%: 49%/77%/92%, worst seed   9%; log density   -6.32, worst seed  -11.81; NEES/3  1.25; median position sd 10.43 m
+  own      median  5.38  worst  18.6  fails  2 | branches  2.9, weight of heaviest 0.93
+      reported        inside 50/80/95%: 76%/93%/98%, worst seed  67%; log density   -5.02, worst seed   -7.35; NEES/3  0.64; median position sd  6.04 m
+      heaviest alone  inside 50/80/95%: 76%/93%/98%, worst seed  67%; log density   -5.02, worst seed   -7.35; NEES/3  0.64; median position sd  6.04 m
+      mixture         inside 50/80/95%: 77%/92%/98%, worst seed  71%; log density   -5.01, worst seed   -7.30
+  nomerge  median  5.97  worst  24.0  fails  1 | branches 19.9, weight of heaviest 0.42
+      reported        inside 50/80/95%: 69%/91%/97%, worst seed  47%; log density   -5.24, worst seed   -8.57; NEES/3  0.75; median position sd  7.27 m
+      heaviest alone  inside 50/80/95%: 67%/90%/96%, worst seed  44%; log density   -5.28, worst seed   -8.80; NEES/3  0.81; median position sd  7.03 m
+      mixture         inside 50/80/95%: 69%/91%/97%, worst seed  53%; log density   -5.19, worst seed   -8.50
+  mean     median  4.14  worst  22.2  fails  1 | branches  2.1, weight of heaviest 0.97
+      reported        inside 50/80/95%: 74%/92%/97%, worst seed  48%; log density   -5.02, worst seed   -7.98; NEES/3  0.65; median position sd  6.04 m
+      heaviest alone  inside 50/80/95%: 74%/92%/97%, worst seed  48%; log density   -5.02, worst seed   -7.98; NEES/3  0.66; median position sd  6.02 m
+      mixture         inside 50/80/95%: 74%/92%/97%, worst seed  48%; log density   -5.01, worst seed   -7.94
+      merges with a match child 19265, null child's pose kept in 95%, mean correction dropped 0.29 m
+
+online alias10_novel10, seeds 1100-1119
+  same     median  5.26  worst  15.1  fails  1 | branches  3.0, weight of heaviest 0.93
+      reported        inside 50/80/95%: 71%/88%/95%, worst seed  63%; log density   -5.07, worst seed   -6.45; NEES/3  0.71; median position sd  6.00 m
+      heaviest alone  inside 50/80/95%: 71%/88%/95%, worst seed  60%; log density   -5.11, worst seed   -7.41; NEES/3  0.78; median position sd  5.99 m
+      mixture         inside 50/80/95%: 71%/88%/96%, worst seed  68%; log density   -5.05, worst seed   -6.51
+      dead reckoning  inside 50/80/95%: 48%/79%/93%, worst seed  16%; log density   -6.12, worst seed   -8.50; NEES/3  1.08; median position sd 10.31 m
+  own      median  5.37  worst  16.8  fails  1 | branches  3.0, weight of heaviest 0.93
+      reported        inside 50/80/95%: 70%/87%/93%, worst seed  44%; log density   -5.16, worst seed   -8.16; NEES/3  0.84; median position sd  5.98 m
+      heaviest alone  inside 50/80/95%: 70%/87%/93%, worst seed  44%; log density   -5.16, worst seed   -8.16; NEES/3  0.84; median position sd  5.98 m
+      mixture         inside 50/80/95%: 71%/87%/94%, worst seed  57%; log density   -5.09, worst seed   -7.01
+  nomerge  median  6.20  worst  15.0  fails  2 | branches 20.0, weight of heaviest 0.40
+      reported        inside 50/80/95%: 67%/88%/97%, worst seed  83%; log density   -5.22, worst seed   -6.52; NEES/3  0.74; median position sd  7.39 m
+      heaviest alone  inside 50/80/95%: 65%/86%/95%, worst seed  72%; log density   -5.30, worst seed   -6.74; NEES/3  0.84; median position sd  7.16 m
+      mixture         inside 50/80/95%: 67%/87%/96%, worst seed  74%; log density   -5.16, worst seed   -6.66
+  mean     median  5.77  worst  15.7  fails  2 | branches  2.1, weight of heaviest 0.96
+      reported        inside 50/80/95%: 65%/87%/95%, worst seed  63%; log density   -5.12, worst seed   -6.69; NEES/3  0.78; median position sd  6.00 m
+      heaviest alone  inside 50/80/95%: 65%/87%/94%, worst seed  60%; log density   -5.17, worst seed   -7.31; NEES/3  0.85; median position sd  5.99 m
+      mixture         inside 50/80/95%: 65%/87%/95%, worst seed  62%; log density   -5.10, worst seed   -6.87
+      merges with a match child 18359, null child's pose kept in 95%, mean correction dropped 0.30 m
