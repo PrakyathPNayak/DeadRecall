@@ -1,0 +1,9 @@
+commit fb1dc49, src clean: yes
+
+alias01_novel00: median error, rewrite 4.517, logged 4.517; largest difference in a seed's error 2.0e-08 m; seeds that never differ by 1 mm: 20 of 20
+
+alias04_novel10: median error, rewrite 4.938, logged 4.938; largest difference in a seed's error 3.1e-07 m; seeds that never differ by 1 mm: 20 of 20
+
+alias10_novel10: median error, rewrite 4.858, logged 4.858; largest difference in a seed's error 7.7e-08 m; seeds that never differ by 1 mm: 20 of 20
+
+alias40_novel30: median error, rewrite 5.361, logged 5.361; largest difference in a seed's error 2.6e-08 m; seeds that never differ by 1 mm: 20 of 20
