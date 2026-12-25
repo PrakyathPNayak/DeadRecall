@@ -33,7 +33,7 @@ The simulated robot drives three laps of a figure-eight and builds its memory as
 "40 look-alikes" means that 40 places share one appearance. The table shows the median position error over 20 random seeds
 that had not been used before.
 
-| Look-alikes per place | Motion only | Best single match, with a sanity check | DeadRecall (F2) | F2 worse than motion only |
+| Look-alikes per place | Motion only | Best single match, loose check (untuned) | DeadRecall (F2) | F2 worse than motion only |
 |---|---|---|---|---|
 | 1 (none) | 9.5 m | 7.7 m | **4.5 m** | 0 of 20 |
 | 4 | 9.5 m | 6.9 m | **4.9 m** | 0 of 20 |
@@ -41,6 +41,11 @@ that had not been used before.
 | 40 | 9.5 m | 12.0 m | **5.4 m** | 1 of 20 |
 
 F2 is a filter that keeps several guesses about the position at once and counts repeated looks at one spot only once.
+
+> **Correction (2026-12-25):** the single-match column makes F2 look better than it is. That method used a loose check
+> that was never tuned. In a later test on 20 new seeds, the same method with a strict check did about as well as F2 with
+> up to 10 look-alikes per place (4.3 m against 4.6 m at 10). At 40 it was behind: 5.9 m against 5.6 m, or 1.1 m
+> [0.1, 2.3] in the median seed-by-seed difference.
 
 **Read these with care:**
 
